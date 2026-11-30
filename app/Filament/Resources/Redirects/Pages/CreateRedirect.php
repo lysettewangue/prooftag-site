@@ -19,6 +19,11 @@ final class CreateRedirect extends CreateRecord
 {
     protected static string $resource = RedirectResource::class;
 
+    public function getSubheading(): string
+    {
+        return 'Créez une règle uniquement lorsqu’une ancienne adresse doit conduire vers une page existante du site.';
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -47,5 +52,10 @@ final class CreateRedirect extends CreateRecord
 
             throw new Halt;
         }
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        return RedirectResource::getUrl('index');
     }
 }

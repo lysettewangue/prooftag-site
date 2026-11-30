@@ -38,15 +38,19 @@ final class CreateLibraryDocument extends CreateRecord
         }
 
         $document = $data['document'] ?? null;
+        $sourceUrl = is_string($data['source_url'] ?? null) ? $data['source_url'] : '';
+        $sourceLabelFr = is_string($data['source_label_fr'] ?? null) ? $data['source_label_fr'] : '';
+        $sourceLabelEn = is_string($data['source_label_en'] ?? null) ? $data['source_label_en'] : '';
         unset($data['document']);
 
         try {
-            $resource = DB::transaction(function () use ($user, $data, $document): CmsResource {
+            $resource = DB::transaction(function () use ($user, $data, $document, $sourceUrl, $sourceLabelFr, $sourceLabelEn): CmsResource {
                 $created = (new CreateResourceAction)->handle($user, Arr::only($data, [
                     'regulatory_status',
                     'authority',
                     'issued_on',
                     'relates_to_ct',
+                    'sort_order',
                 ]));
 
                 $french = $data['translations'][Locale::French->value] ?? null;
@@ -72,6 +76,11 @@ final class CreateLibraryDocument extends CreateRecord
                 if ($file instanceof UploadedFile) {
                     (new AttachMedia)->handle($created, $user, $file, 'documents', [
                         'rights' => 'PROOFTAG-CATIS',
+                        'source_url' => $sourceUrl,
+                        'source_label' => [
+                            Locale::French->value => $sourceLabelFr,
+                            Locale::English->value => $sourceLabelEn,
+                        ],
                     ]);
                 }
 

@@ -10,9 +10,9 @@ use App\Models\Partner;
 use App\Models\PartnerTranslation;
 use App\Models\User;
 use App\Support\ContentCache;
+use App\Support\UniqueTranslationSlug;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 
 final class TranslatePartner
 {
@@ -28,24 +28,16 @@ final class TranslatePartner
             $partner,
         );
 
-        $slug = trim((string) ($data['slug'] ?? ''));
-
-        if ($slug === '') {
-            $slug = Str::slug($partner->name);
-        }
+        $slug = UniqueTranslationSlug::make(
+            PartnerTranslation::class,
+            'partner_id',
+            (int) $partner->id,
+            $locale->value,
+            trim((string) ($data['slug'] ?? '')) ?: $partner->name,
+        );
 
         if ($slug === '') {
             throw new DomainRuleViolation('Partner slug is required.');
-        }
-
-        $duplicate = PartnerTranslation::query()
-            ->where('locale', $locale->value)
-            ->where('slug', $slug)
-            ->where('partner_id', '!=', $partner->id)
-            ->exists();
-
-        if ($duplicate) {
-            throw new DomainRuleViolation('Partner slugs must be unique per locale.');
         }
 
         $blurb = $data['blurb'] ?? null;

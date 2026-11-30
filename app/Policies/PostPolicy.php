@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Enums\StaffPermission;
 use App\Enums\StaffRole;
+use App\Enums\PublicationStatus;
 use App\Models\Post;
 use App\Models\User;
 use App\Support\StaffAccess;
@@ -36,12 +37,18 @@ final class PostPolicy
 
     public function delete(User $user, Post $post): bool
     {
-        return false;
+        return StaffAccess::isAdmin($user)
+            && in_array($post->publication_status, [PublicationStatus::Draft, PublicationStatus::Archived], true);
     }
 
     public function forceDelete(User $user, Post $post): bool
     {
-        return false;
+        return StaffAccess::isAdmin($user) && $post->trashed();
+    }
+
+    public function restore(User $user, Post $post): bool
+    {
+        return StaffAccess::isAdmin($user);
     }
 
     public function translate(User $user, Post $post): bool

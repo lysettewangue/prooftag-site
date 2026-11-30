@@ -11,13 +11,14 @@ use App\Enums\ProductCode;
 use App\Models\Concerns\HasCmsMedia;
 use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\Publishable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 
 /**
- * @property ProductCode $code
+ * @property ProductCode|string $code
  * @property string|null $external_url
  */
 class Product extends Model implements HasMedia, PublishableContract, Translatable
@@ -41,9 +42,37 @@ class Product extends Model implements HasMedia, PublishableContract, Translatab
     protected function casts(): array
     {
         return [
-            'code' => ProductCode::class,
             'sort_order' => 'integer',
         ];
+    }
+
+    /**
+     * Preserve the enum used by the five historical products while allowing
+     * newly created products to use their own stable internal reference.
+     */
+    protected function code(): Attribute
+    {
+        return Attribute::make(
+            get: static fn (mixed $value): ProductCode|string => ProductCode::tryFrom((string) $value) ?? (string) $value,
+            set: static fn (ProductCode|string $value): string => $value instanceof ProductCode ? $value->value : $value,
+        );
+    }
+
+    public function codeValue(): string
+    {
+        return $this->code instanceof ProductCode ? $this->code->value : (string) $this->code;
+    }
+
+    public function coreCode(): ?ProductCode
+    {
+        return $this->code instanceof ProductCode
+            ? $this->code
+            : ProductCode::tryFrom((string) $this->code);
+    }
+
+    public function isCoreProduct(): bool
+    {
+        return $this->coreCode() !== null;
     }
 
     /**
@@ -72,6 +101,6 @@ class Product extends Model implements HasMedia, PublishableContract, Translatab
 
     public function mayEnterPublished(): bool
     {
-        return ProductPublishRules::mayEnterPublished($this->code, $this->external_url);
+        return ProductPublishRules::mayEnterPublished($this->codeValue(), $this->external_url);
     }
 }

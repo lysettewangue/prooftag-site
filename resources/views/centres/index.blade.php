@@ -119,10 +119,12 @@
                                         $name = $translation?->name ?: $centre->operator_name;
                                         $regionName = $centre->region?->translationFor($locale)?->name;
                                         $place = collect([$centre->city, $regionName])->filter()->implode(' · ');
+                                        $centreImage = \App\Support\CentreVisual::imageFor($centre);
+                                        $centreImageAlt = \App\Support\CentreVisual::altFor($centre, $locale);
                                     @endphp
                                     <li>
                                         <div class="centres-hub-finder__result">
-                                            <img src="{{ asset('images/content/technical-inspection/control-centre-ecosystem.webp') }}" alt="" width="1774" height="887" loading="lazy">
+                                            <img src="{{ $centreImage }}" alt="{{ $centreImageAlt }}" width="1774" height="887" loading="lazy">
                                             <span>
                                                 <strong>{{ $name }}</strong>
                                                 @if ($place !== '')
@@ -161,7 +163,7 @@
             <dl class="centres-hub-network__stats">
                 <div class="public-scroll-reveal" data-public-reveal>
                     <span aria-hidden="true"><x-public.icon name="car-front" :size="34" stroke-width="1.8" /></span>
-                    <dd>50+</dd>
+                    <dd>{{ $stats['total'] }}</dd>
                     <dt>{{ $copy['network_centres'] }}</dt>
                 </div>
                 <div class="public-scroll-reveal public-scroll-reveal-delay-1" data-public-reveal>
@@ -217,12 +219,15 @@
                             $name = $translation?->name ?: $centre->operator_name;
                             $regionName = $centre->region?->translationFor($locale)?->name;
                             $place = collect([$centre->city, $regionName])->filter()->implode(' · ');
+                            $centreImage = \App\Support\CentreVisual::imageFor($centre);
+                            $centreImageAlt = \App\Support\CentreVisual::altFor($centre, $locale);
+                            $description = filled($translation?->body) ? $translation->body : $copy['featured_card_body'];
                         @endphp
-                        <li class="public-scroll-reveal public-scroll-reveal-delay-{{ min($index, 3) }}" data-public-reveal>
+                        <li id="centre-{{ $centre->id }}" class="public-scroll-reveal public-scroll-reveal-delay-{{ min($index, 3) }}" data-public-reveal>
                             <article class="centres-hub-honour-card">
                                 <img
-                                    src="{{ asset('images/content/technical-inspection/control-centre-ecosystem.webp') }}"
-                                    alt=""
+                                    src="{{ $centreImage }}"
+                                    alt="{{ $centreImageAlt }}"
                                     width="1774"
                                     height="887"
                                     loading="lazy"
@@ -237,7 +242,17 @@
                                             @endif
                                         </div>
                                     </div>
-                                    <p class="centres-hub-honour-card__description">{{ $copy['featured_card_body'] }}</p>
+                                    <p class="centres-hub-honour-card__description">{{ $description }}</p>
+                                    @if (filled($translation?->address_line) || filled($centre->phone))
+                                        <div class="centres-hub-honour-card__details">
+                                            @if (filled($translation?->address_line))
+                                                <span><x-public.icon name="map-pin" :size="14" stroke-width="1.9" /> {{ $translation->address_line }}</span>
+                                            @endif
+                                            @if (filled($centre->phone))
+                                                <a href="tel:{{ preg_replace('/[^+0-9]/', '', $centre->phone) }}"><x-public.icon name="phone" :size="14" stroke-width="1.9" /> {{ $centre->phone }}</a>
+                                            @endif
+                                        </div>
+                                    @endif
                                     <footer>
                                         <span><x-public.icon name="badge-check" :size="16" stroke-width="2" /> {{ $copy['featured_verified'] }}</span>
                                         <em><x-public.icon name="circle-check" :size="15" stroke-width="2" /> {{ $copy['active'] }}</em>

@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Models\User;
+use App\Support\StaffAccess;
 use Spatie\Permission\Models\Role;
 
 class RolePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->can('ViewAny:Role');
+        return StaffAccess::isAdmin($user);
     }
 
     public function view(User $user, Role $role): bool
@@ -21,16 +22,16 @@ class RolePolicy
 
     public function create(User $user): bool
     {
-        return $user->can('Create:Role');
+        return false;
     }
 
     public function update(User $user, Role $role): bool
     {
-        return $user->can('Update:Role');
+        return false;
     }
 
     public function delete(User $user, Role $role): bool
     {
-        return $user->can('Delete:Role');
+        return false;
     }
 }

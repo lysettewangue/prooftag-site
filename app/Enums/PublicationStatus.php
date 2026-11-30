@@ -26,6 +26,18 @@ enum PublicationStatus: string
         return $this === self::Published;
     }
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::Draft => 'Brouillon',
+            self::UnderReview => 'En relecture',
+            self::Approved => 'Approuvé',
+            self::Scheduled => 'Programmé',
+            self::Published => 'Publié',
+            self::Archived => 'Archivé',
+        };
+    }
+
     /**
      * @return list<self>
      */

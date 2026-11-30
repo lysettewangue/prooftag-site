@@ -13,7 +13,7 @@ final class ProductShowController extends Controller
     public function __invoke(string $slug, ProductShowQuery $query): View
     {
         $data = $query->forSlug(app()->getLocale(), $slug);
-        $view = match ($data['product']->code) {
+        $view = match ($data['product']->coreCode()) {
             ProductCode::CertidocsCt => 'products.certidocs-ct',
             ProductCode::CertidocsCtReporting => 'products.certidocs-ct-reporting',
             ProductCode::CtVerif => 'products.ct-verif',

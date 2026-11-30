@@ -22,7 +22,7 @@ final class CreateStaffUser
         $role = $this->role($data['role'] ?? null);
 
         if (! StaffUsers::canAssign($actor, $role)) {
-            throw new DomainRuleViolation('This role cannot be assigned by the current user.');
+            throw new DomainRuleViolation('Vous n’êtes pas autorisé à attribuer ce rôle.');
         }
 
         $name = trim((string) ($data['name'] ?? ''));
@@ -30,19 +30,19 @@ final class CreateStaffUser
         $password = (string) ($data['password'] ?? '');
 
         if ($name === '') {
-            throw new DomainRuleViolation('Staff name is required.');
+            throw new DomainRuleViolation('Le nom de l’utilisateur est obligatoire.');
         }
 
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            throw new DomainRuleViolation('Staff email must be valid.');
+            throw new DomainRuleViolation('L’adresse e-mail doit être valide.');
         }
 
         if (User::query()->where('email', $email)->exists()) {
-            throw new DomainRuleViolation('Staff email must be unique.');
+            throw new DomainRuleViolation('Cette adresse e-mail est déjà utilisée.');
         }
 
         if (strlen($password) < 8) {
-            throw new DomainRuleViolation('Staff password must be at least 8 characters.');
+            throw new DomainRuleViolation('Le mot de passe doit contenir au moins 8 caractères.');
         }
 
         $user = User::query()->create([
@@ -61,7 +61,7 @@ final class CreateStaffUser
         try {
             return StaffRole::from((string) $value);
         } catch (\ValueError) {
-            throw new DomainRuleViolation('Staff role must be one of the eight frozen roles.');
+            throw new DomainRuleViolation('Le rôle doit faire partie des huit rôles autorisés.');
         }
     }
 }

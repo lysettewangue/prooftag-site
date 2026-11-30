@@ -1,5 +1,14 @@
 @php
+    use App\Enums\Locale;
+    use App\Support\PublicEditorialCopy;
+    use App\Support\PublicPath;
+
     $copy = __('ui.equipment');
+    $locale = app()->getLocale();
+    $indexPath = $locale === Locale::English->value ? 'technical-inspection/equipment' : 'controle-technique/equipements';
+    $indexUrl = PublicPath::localized($locale, $indexPath);
+    $contactUrl = route($locale.'.contact');
+    $heroLede = PublicEditorialCopy::firstParagraphText($body_html) ?? $copy['lede'];
 @endphp
 
 <x-layouts.public
@@ -10,50 +19,68 @@
     :image="$seo->image"
     :type="$seo->type"
 >
-    <section class="border-b border-line bg-white" aria-labelledby="equipment-title">
-        <div class="mx-auto max-w-site public-page-start px-gutter-compact medium:px-gutter-medium">
-            <p class="text-label font-bold tracking-label text-brand-azure-700 uppercase">
-                {{ $lifecycle_label }}
-            </p>
-            <h1 id="equipment-title" class="mt-3 max-w-3xl text-heading-1-compact font-bold tracking-heading text-ink medium:text-heading-1">
-                {{ $title }}
-            </h1>
-            <p class="mt-4 max-w-reading text-body text-muted">
-                {{ $copy['lede'] }}
-            </p>
+    <section class="ct-product-hero" aria-labelledby="equipment-title">
+        <div class="ct-product-hero__inner">
+            <nav class="ct-product-hero__breadcrumb public-reveal" aria-label="{{ $title }}">
+                <a href="{{ locale_route('home') }}" aria-label="{{ __('ui.brand_home') }}">
+                    <x-public.icon name="home" :size="16" stroke-width="1.9" />
+                </a>
+                <x-public.icon name="chevron-right" :size="15" stroke-width="2" />
+                <a href="{{ $indexUrl }}">{{ $copy['back'] }}</a>
+                <x-public.icon name="chevron-right" :size="15" stroke-width="2" />
+                <span aria-current="page">{{ $title }}</span>
+            </nav>
+
+            <div class="ct-product-hero__grid">
+                <div class="ct-product-hero__content public-reveal">
+                    <p class="ct-product-eyebrow">
+                        <span aria-hidden="true"><x-public.icon name="cpu" :size="18" stroke-width="1.9" /></span>
+                        {{ $copy['hero_eyebrow'] }}
+                    </p>
+                    <h1 id="equipment-title">{{ $title }}</h1>
+                    <p class="ct-product-hero__lede">{{ $heroLede }}</p>
+                    <ul class="ct-product-hero__tags" aria-label="{{ $copy['status_label'] }}">
+                        <li><x-public.icon name="check" :size="14" stroke-width="2.2" /> {{ $lifecycle_label }}</li>
+                    </ul>
+                    <div class="ct-product-hero__actions">
+                        <a class="ct-product-button ct-product-button--primary" href="{{ $contactUrl }}">
+                            {{ $copy['contact_action'] }}
+                            <x-public.icon name="arrow-right" :size="18" stroke-width="1.9" />
+                        </a>
+                        <a class="ct-product-button ct-product-button--secondary" href="{{ $indexUrl }}">{{ $copy['back_action'] }}</a>
+                    </div>
+                </div>
+
+                <figure class="ct-product-hero__visual public-reveal">
+                    <img src="{{ $media_url }}" alt="{{ $media_alt }}" width="1536" height="1024" fetchpriority="high">
+                    <figcaption>
+                        <span class="ct-product-hero__visual-icon" aria-hidden="true"><x-public.icon name="cpu" :size="22" stroke-width="1.9" /></span>
+                        <span><strong>{{ $title }}</strong>{{ $lifecycle_label }}</span>
+                    </figcaption>
+                </figure>
+            </div>
         </div>
     </section>
 
-    <section class="bg-white py-12 medium:py-16 wide:py-20">
-        <div class="mx-auto grid max-w-site gap-12 px-gutter-compact medium:px-gutter-medium wide:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] wide:gap-16">
-            <div class="min-w-0 space-y-8">
+    <section class="ct-product-overview" aria-labelledby="equipment-overview-title">
+        <div class="ct-product-section ct-product-overview__grid">
+            <figure class="ct-product-overview__visual public-reveal">
+                <img src="{{ $media_url }}" alt="{{ $media_alt }}" width="1536" height="1024" loading="lazy">
+                <figcaption>
+                    <x-public.icon name="settings" :size="20" stroke-width="1.9" />
+                    {{ $copy['image_caption'] }}
+                </figcaption>
+            </figure>
+
+            <div class="ct-product-overview__content public-reveal">
+                <p class="ct-product-section__eyebrow">{{ $copy['overview'] }}</p>
+                <h2 id="equipment-overview-title">{{ $copy['overview_title'] }}</h2>
                 @if (filled($body_html))
-                    <div class="prose-public max-w-reading text-body text-muted [&_a]:font-semibold [&_a]:text-brand-azure-700 [&_li]:font-bold [&_li]:text-ink [&_p]:mt-4 [&_p:first-child]:mt-0 [&_strong]:font-bold [&_strong]:text-ink [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5">
-                        {!! $body_html !!}
-                    </div>
+                    <div class="ct-product-overview__editorial">{!! $body_html !!}</div>
                 @else
-                    <x-public.empty-state :title="$copy['body_empty_title']">
-                        {{ $copy['body_empty_body'] }}
-                    </x-public.empty-state>
+                    <p>{{ $copy['body_empty_body'] }}</p>
                 @endif
             </div>
-
-            <aside class="wide:sticky wide:top-36 wide:self-start">
-                @if (filled($media_url))
-                    <figure class="overflow-hidden rounded-card border border-line bg-white shadow-soft">
-                        <img
-                            src="{{ $media_url }}"
-                            alt="{{ $media_alt }}"
-                            class="aspect-[4/3] w-full object-cover"
-                            loading="lazy"
-                        >
-                    </figure>
-                @else
-                    <div class="rounded-card border border-dashed border-line bg-white p-6 text-body text-muted">
-                        {{ $copy['media_empty'] }}
-                    </div>
-                @endif
-            </aside>
         </div>
     </section>
 </x-layouts.public>

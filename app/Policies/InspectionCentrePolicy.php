@@ -64,4 +64,9 @@ final class InspectionCentrePolicy
     {
         return StaffAccess::isAdmin($user);
     }
+
+    public function reopen(User $user, InspectionCentre $centre): bool
+    {
+        return StaffAccess::isAdmin($user);
+    }
 }

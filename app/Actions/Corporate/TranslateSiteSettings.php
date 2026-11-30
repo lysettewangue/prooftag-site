@@ -26,7 +26,7 @@ final class TranslateSiteSettings
 
         $translation = $settings->translations()->updateOrCreate(
             ['locale' => $locale->value],
-            Arr::only($data, ['tagline', 'meta_title', 'meta_description', 'canonical_path']),
+            Arr::only($data, ['tagline', 'opening_hours', 'meta_title', 'meta_description', 'canonical_path']),
         );
 
         if (! $translation instanceof SiteSettingTranslation) {

@@ -35,6 +35,9 @@ final class AttachMedia
             throw new DomainRuleViolation('File exceeds the 8 MB limit.');
         }
 
+        $altFr = '';
+        $altEn = '';
+
         if (MediaRules::isImage($mime)) {
             $altFr = (string) ($properties['alt'][Locale::French->value] ?? $properties['alt.fr'] ?? '');
             $altEn = (string) ($properties['alt'][Locale::English->value] ?? $properties['alt.en'] ?? '');
@@ -44,10 +47,33 @@ final class AttachMedia
             }
         }
 
+        $sourceUrl = trim((string) ($properties['source_url'] ?? ''));
+
+        if ($sourceUrl !== '' && filter_var($sourceUrl, FILTER_VALIDATE_URL) === false) {
+            throw new DomainRuleViolation('The official source URL is invalid.');
+        }
+
+        $sourceLabel = is_array($properties['source_label'] ?? null)
+            ? $properties['source_label']
+            : [];
+        $sourceLabelFr = trim((string) ($sourceLabel[Locale::French->value] ?? ''));
+        $sourceLabelEn = trim((string) ($sourceLabel[Locale::English->value] ?? ''));
+
+        if (strlen($sourceLabelFr) > 255 || strlen($sourceLabelEn) > 255) {
+            throw new DomainRuleViolation('Official source labels must be 255 characters or fewer.');
+        }
+
         $custom = [
-            'alt.fr' => (string) ($properties['alt'][Locale::French->value] ?? $properties['alt.fr'] ?? ''),
-            'alt.en' => (string) ($properties['alt'][Locale::English->value] ?? $properties['alt.en'] ?? ''),
+            'alt' => [
+                Locale::French->value => $altFr,
+                Locale::English->value => $altEn,
+            ],
             'rights' => (string) ($properties['rights'] ?? ''),
+            'source_url' => $sourceUrl,
+            'source_label' => [
+                Locale::French->value => $sourceLabelFr,
+                Locale::English->value => $sourceLabelEn,
+            ],
         ];
 
         $media = $owner

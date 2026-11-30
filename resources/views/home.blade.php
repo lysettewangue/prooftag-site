@@ -9,12 +9,10 @@
     $newsUrl = $navigation['news']['url'];
     $contactUrl = $navigation['contact']['url'];
     $aboutUrl = \App\Support\PublicPath::localized($locale, $locale === 'en' ? 'about' : 'a-propos');
-    $expertiseTitle = $locale === 'en' ? 'Our expertise' : 'Nos expertises';
-    $processTitle = $locale === 'en' ? 'Technical inspection ecosystem' : 'Écosystème du contrôle technique';
-    $centresTitle = $locale === 'en' ? 'Inspection centres' : 'Centres de contrôle';
-    $centresSubtitle = $locale === 'en'
-        ? 'Find our partner technical inspection centres and easily locate the one nearest to you.'
-        : 'Retrouvez nos centres de contrôle technique partenaires et recherchez facilement le plus proche de vous.';
+    $expertiseTitle = $editorial['expertises_title'];
+    $processTitle = $editorial['process_title'];
+    $centresTitle = $editorial['centres_title'];
+    $centresSubtitle = $editorial['centres_body'];
     $centresAllLabel = $locale === 'en' ? 'View all centres' : 'Voir tous les centres';
     $centresSearchPlaceholder = $locale === 'en' ? 'Search for a centre (city, district, name, etc.)' : 'Rechercher un centre (ville, quartier, nom, etc.)';
     $centresOpenLabel = $locale === 'en' ? 'View centre' : 'Voir le centre';
@@ -69,42 +67,14 @@
             ];
         })
         ->values();
-    $newsTitle = $navigation['news']['label'];
-    $newsSubtitle = $locale === 'en'
-        ? 'Follow our news, innovations, and analysis on technical inspection, road safety, and transport technologies.'
-        : 'Suivez nos actualités, nos innovations et nos analyses sur le contrôle technique, la sécurité routière et les technologies du transport.';
+    $newsTitle = $editorial['news_title'];
+    $newsSubtitle = $editorial['news_body'];
     $newsAllLabel = $locale === 'en' ? 'View all news' : 'Voir toutes les actualités';
     $newsReadLabel = $locale === 'en' ? 'Read the article' : 'Lire l’article';
-    $expertiseIcons = [
-        'RESEARCH_DEVELOPMENT' => 'microscope',
-        'TECHNICAL_SUPPORT' => 'headset',
-        'DATA_ANALYSIS_REPORTING' => 'chart-column',
-        'DOCUMENT_SECURITY' => 'layers',
-        'ROAD_SAFETY_PREVENTION' => 'shield-check',
-    ];
-    $expertiseSubtitle = $locale === 'en'
-        ? 'A set of technological skills serving safer, more compliant and smarter transport.'
-        : 'Un ensemble de compétences technologiques au service d’un transport plus sûr, plus conforme et plus intelligent.';
-    $expertiseDisplayCopy = $locale === 'en'
-        ? [
-            'RESEARCH_DEVELOPMENT' => ['title' => 'Research & Development', 'summary' => 'Design and development of innovative solutions adapted to the challenges of transport and road safety.'],
-            'TECHNICAL_SUPPORT' => ['title' => 'Technical support', 'summary' => 'Assistance, maintenance and user support to ensure availability, performance and service continuity.'],
-            'DATA_ANALYSIS_REPORTING' => ['title' => 'Data analysis & Reporting', 'summary' => 'Collection, processing and enhancement of data for reliable analyses, relevant reports and better management.'],
-            'DOCUMENT_SECURITY' => ['title' => 'Document security', 'summary' => 'Design of secure, authenticated and tamper-proof documents in accordance with international standards.'],
-            'ROAD_SAFETY_PREVENTION' => ['title' => 'Road safety & Prevention', 'summary' => 'Implementation of control, monitoring and awareness solutions to reduce risks, improve compliance and save lives.'],
-        ]
-        : [
-            'RESEARCH_DEVELOPMENT' => ['title' => 'Recherche & Développement', 'summary' => 'Conception et développement de solutions innovantes adaptées aux enjeux du transport et de la sécurité routière.'],
-            'TECHNICAL_SUPPORT' => ['title' => 'Support technique', 'summary' => 'Assistance, maintenance et accompagnement des utilisateurs pour garantir la disponibilité, la performance et la continuité de service.'],
-            'DATA_ANALYSIS_REPORTING' => ['title' => 'Analyse de données & Reporting', 'summary' => 'Collecte, traitement et valorisation des données pour des analyses fiables, des rapports pertinents et un meilleur pilotage.'],
-            'DOCUMENT_SECURITY' => ['title' => 'Sécurité documentaire', 'summary' => 'Conception de documents sécurisés, authentifiés et infalsifiables, selon les standards internationaux.'],
-            'ROAD_SAFETY_PREVENTION' => ['title' => 'Sécurité & Prévention routière', 'summary' => 'Mise en place de solutions de contrôle, de suivi et de sensibilisation pour réduire les risques, améliorer la conformité et sauver des vies.'],
-        ];
+    $expertiseSubtitle = $editorial['expertises_body'];
     $processIcons = ['car-front', 'file-text', 'circle-check', 'calendar-days', 'qr-code', 'settings', 'wrench', 'shield-check', 'file-text', 'chart-column', 'database', 'monitor-check'];
-    $processSubtitle = $locale === 'en'
-        ? 'A digital, fluid and traceable process covering the entire technical inspection value chain in 12 key steps.'
-        : 'Un processus digitalisé, fluide et traçable, qui couvre l’ensemble de la chaîne de valeur du contrôle technique en 12 étapes clés.';
-    $processSteps = $locale === 'en'
+    $processSubtitle = $editorial['process_body'];
+    $fallbackProcessSteps = $locale === 'en'
         ? [
             'Vehicle registration', 'Document verification', 'File acceptance', 'Appointment scheduling',
             'Vehicle identification', 'Technical inspection', 'Equipment control', 'Regulatory compliance',
@@ -115,14 +85,9 @@
             'Identification du véhicule', 'Inspection technique', 'Contrôle des équipements', 'Conformité réglementaire',
             'Émission du certificat', 'Évaluation des risques', 'Centralisation des données', 'Traçabilité et reporting',
         ];
-    $productFallbacks = [
-        'CERTIDOCS_CT' => 'images/content/products/certidocs-ct-card.webp',
-        'CERTIDOCS_CT_REPORTING' => 'images/content/products/certidocs-reporting-card.webp',
-        'CT_VERIF' => 'images/content/products/ct-verif-card.webp',
-        'DOSER' => 'images/content/products/doser-card.webp',
-        'VIDEO_ENFORCEMENT' => 'images/content/products/video-enforcement-card.webp',
-    ];
-    $publishedProductsByCode = $products->keyBy(fn ($product) => $product->code->value);
+    $processSteps = $securityPoints->isNotEmpty()
+        ? $securityPoints->map(fn ($point) => $point->translationFor($locale)?->title)->filter()->values()->all()
+        : $fallbackProcessSteps;
     $homeProductDefinitions = $locale === 'en'
         ? [
             ['code' => 'CERTIDOCS_CT', 'title' => 'CERTIDOCS CT', 'summary' => 'Complete technical inspection management solution: registration, inspection, certificate issuance and regulatory monitoring.'],
@@ -138,15 +103,19 @@
             ['code' => 'DOSER', 'title' => 'DOSER', 'summary' => 'Plateforme de gestion en ligne des dossiers et des documents de contrôle technique : centralisation, traçabilité et sécurité.'],
             ['code' => 'VIDEO_ENFORCEMENT', 'title' => 'Video Enforcement', 'summary' => 'Solution de contrôle automatisé du trafic et de gestion des infractions vidéo : détection, enregistrement, traitement et suivi des sanctions.'],
         ];
-    $homeProductCards = collect($homeProductDefinitions)->map(function (array $definition) use ($publishedProductsByCode, $productFallbacks, $productsUrl, $locale) {
-        $product = $publishedProductsByCode->get($definition['code']);
-
+    $homeProductCards = $products->take(5)->map(function ($product) use ($productsUrl, $locale, $homeProductDefinitions) {
+        $translation = $product->translationFor($locale);
+        $fallback = collect($homeProductDefinitions)->firstWhere('code', $product->codeValue());
         return [
-            ...$definition,
-            'image' => asset($productFallbacks[$definition['code']]),
-            'href' => $product ? \App\Support\PublicPath::for($product, $locale) : $productsUrl,
+            'code' => $product->codeValue(),
+            'title' => $product->public_name,
+            'summary' => \App\Support\PublicEditorialCopy::summary($translation?->summary)
+                ?? ($fallback['summary'] ?? __('ui.products.card_fallback')),
+            'image' => \App\Support\ProductVisual::imageFor($product),
+            'image_alt' => \App\Support\ProductVisual::altFor($product, $locale),
+            'href' => \App\Support\PublicPath::for($product, $locale) ?: $productsUrl,
         ];
-    });
+    })->values();
     $heroPillarIcons = ['car-front', 'shield-check', 'chart-column', 'traffic-cone'];
     $heroSlides = [
         'images/content/home/hero/certidocs-login-hero.webp',
@@ -191,9 +160,9 @@
 
         <div class="home-showcase__content">
             <div class="home-showcase__copy">
-                <p class="home-kicker">{{ $home['eyebrow'] }}</p>
-                <h1 id="home-hero-title">{{ __('ui.home_heading') }}</h1>
-                <p class="home-showcase__lede">{{ __('ui.home_body') }}</p>
+                <p class="home-kicker">{{ $editorial['hero_eyebrow'] }}</p>
+                <h1 id="home-hero-title">{{ $editorial['hero_title'] }}</h1>
+                <p class="home-showcase__lede">{{ $editorial['hero_body'] }}</p>
                 <div class="home-showcase__actions">
                     <x-public.button :href="$productsUrl">
                         {{ $home['primary_action'] }}
@@ -223,8 +192,8 @@
         <div class="home-products__inner mx-auto max-w-site px-gutter-compact medium:px-gutter-medium">
             <div class="home-section__heading">
                 <div>
-                    <h2 id="home-products-title">{{ $home['products_title'] }}</h2>
-                    <p>{{ $home['products_body'] }}</p>
+                    <h2 id="home-products-title">{{ $editorial['products_title'] }}</h2>
+                    <p>{{ $editorial['products_body'] }}</p>
                 </div>
                 <a href="{{ $productsUrl }}">{{ $home['products_all'] }} <x-public.icon name="arrow-right" :size="15" /></a>
             </div>
@@ -234,7 +203,7 @@
                         <li>
                             <article class="home-product-card">
                                 <a href="{{ $productCard['href'] }}" class="home-product-card__media" aria-label="{{ $productCard['title'] }}">
-                                    <img src="{{ $productCard['image'] }}" alt="" loading="lazy">
+                                    <img src="{{ $productCard['image'] }}" alt="{{ $productCard['image_alt'] }}" loading="lazy">
                                 </a>
                                 <div class="home-product-card__body">
                                     <h3><a href="{{ $productCard['href'] }}">{{ $productCard['title'] }}</a></h3>
@@ -265,13 +234,13 @@
                         @php
                             $translation = $expertise->translationFor($locale);
                             $href = \App\Support\PublicPath::for($expertise, $locale);
-                            $displayCopy = $expertiseDisplayCopy[$expertise->code->value] ?? null;
-                            $title = $displayCopy['title'] ?? $translation?->title ?? $expertise->code->titles()[$locale] ?? $expertise->code->value;
-                            $body = $displayCopy['summary'] ?? $translation?->summary;
+                            $expertiseCode = $expertise->codeValue();
+                            $title = $translation?->title ?? $expertise->coreCode()?->titles()[$locale] ?? $expertiseCode;
+                            $body = \App\Support\PublicEditorialCopy::summary($translation?->summary);
                         @endphp
                         <li>
                             <a href="{{ $href }}" class="home-expertise-card">
-                                <span class="home-expertise-card__icon"><x-public.icon :name="$expertiseIcons[$expertise->code->value] ?? 'sparkles'" :size="42" /></span>
+                                <span class="home-expertise-card__icon"><x-public.icon :name="\App\Support\ExpertiseVisual::iconFor($expertise)" :size="42" /></span>
                                 <strong>{{ $title }}</strong>
                                 @if (filled($body))<small>{{ $body }}</small>@endif
                             </a>
@@ -385,9 +354,11 @@
                                     $href = \App\Support\PublicPath::for($centre, $locale);
                                     $name = $translation?->name ?: $centre->operator_name;
                                     $regionName = $centre->region?->code?->names()[$locale] ?? null;
+                                    $centreImage = \App\Support\CentreVisual::imageFor($centre);
+                                    $centreImageAlt = \App\Support\CentreVisual::altFor($centre, $locale);
                                 @endphp
                                 <li data-centre-card="{{ $centre->id }}">
-                                    <span class="home-centres__thumb"><img src="{{ asset('images/content/technical-inspection/control-centre-ecosystem.webp') }}" alt="" loading="lazy"></span>
+                                    <span class="home-centres__thumb"><img src="{{ $centreImage }}" alt="{{ $centreImageAlt }}" loading="lazy"></span>
                                     <span class="home-centres__info">
                                         <strong>{{ $name }}</strong>
                                         <small><x-public.icon name="map-pin" :size="15" /> {{ $centre->city }}@if ($regionName), {{ $regionName }}@endif</small>
@@ -416,27 +387,30 @@
             @if ($posts->isEmpty())
                 <div class="home-empty">{{ __('ui.news.empty_body') }}</div>
             @else
-                <ul class="home-news__grid">
+                <ul class="home-news__grid home-news__grid--{{ min($posts->count(), 3) }}">
                     @foreach ($posts as $post)
                         @php
                             $translation = $post->translationFor($locale);
                             $href = \App\Support\PublicPath::for($post, $locale);
-                            $image = $post->getFirstMediaUrl('images');
+                            $postMedia = $post->getFirstMedia('images');
+                            $image = $postMedia?->getUrl() ?: asset('images/content/news/default-cover.svg');
+                            $imageAlt = $locale === 'en'
+                                ? ($postMedia?->altEn() ?: $postMedia?->altFr())
+                                : ($postMedia?->altFr() ?: $postMedia?->altEn());
                             $category = $post->categories->first()?->translationFor($locale)?->name;
                             $badge = $category ?: ($post->kind->value === 'article' ? __('ui.news.kinds.article') : __('ui.news.kinds.news'));
                         @endphp
                         <li>
                             <article class="home-news-card">
                                 <a href="{{ $href }}" class="home-news-card__media">
-                                    @if ($image)
-                                        <img src="{{ $image }}" alt="" loading="lazy">
-                                    @else
-                                        <span><x-public.icon name="newspaper" :size="38" /></span>
-                                    @endif
+                                    <img src="{{ $image }}" alt="{{ $imageAlt ?: ($translation?->title ?? '') }}" loading="lazy">
                                     <span class="home-news-card__badge">{{ $badge }}</span>
                                 </a>
                                 <div class="home-news-card__content">
                                     <h3><a href="{{ $href }}">{{ $translation?->title ?? __('ui.news.fallback_title') }}</a></h3>
+                                    @if (filled($translation?->summary))
+                                        <p class="home-news-card__summary">{{ $translation->summary }}</p>
+                                    @endif
                                     <div class="home-news-card__footer">
                                         <p><x-public.icon name="calendar-days" :size="15" /> {{ optional($post->published_at)->translatedFormat('d F Y') }}</p>
                                         <a href="{{ $href }}">{{ $newsReadLabel }} <x-public.icon name="arrow-right" :size="15" /></a>

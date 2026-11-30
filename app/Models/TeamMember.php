@@ -21,6 +21,11 @@ class TeamMember extends Model implements HasMedia, PublishableContract, Transla
 {
     use HasCmsMedia, HasTranslations, Publishable;
 
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('images')->singleFile();
+    }
+
     protected $fillable = [
         'full_name',
         'sort_order',

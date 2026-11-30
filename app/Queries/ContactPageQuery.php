@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Services\Seo\SeoMeta;
 use App\Services\Seo\SeoMetaResolver;
 use App\Support\ContentCache;
+use App\Support\ContactEditorialContent;
 use App\Support\PublicFooter;
 use App\Support\PublicPath;
 
@@ -25,6 +26,7 @@ final class ContactPageQuery
      *     page: Page,
      *     title: string,
      *     blocks: list<array<string, mixed>>,
+     *     editorial: array{hero_body: string, details_body: string},
      *     seo: SeoMeta,
      *     breadcrumbs: list<array{label: string, url: string|null}>,
      *     identity: array{
@@ -33,8 +35,10 @@ final class ContactPageQuery
      *         postal_line: string|null,
      *         telephone: string|null,
      *         telephone_uri: string|null,
-     *         email: string|null
+     *         email: string|null,
+     *         opening_hours: string|null
      *     },
+     *     social_links: list<array{label: string, url: string, icon: string}>,
      *     form_action: string,
      *     sent: bool
      * }
@@ -65,6 +69,7 @@ final class ContactPageQuery
             'page' => $page,
             'title' => $title,
             'blocks' => $blocks,
+            'editorial' => ContactEditorialContent::forPage($page, $locale),
             'seo' => $this->seo->forModel($page, $locale),
             'breadcrumbs' => [
                 ['label' => $title, 'url' => null],
@@ -76,7 +81,9 @@ final class ContactPageQuery
                 'telephone' => $footer['telephone'],
                 'telephone_uri' => $footer['telephone_uri'],
                 'email' => $footer['email'],
+                'opening_hours' => $footer['opening_hours'],
             ],
+            'social_links' => $footer['social_links'],
             'form_action' => $formAction,
             'sent' => session()->pull('contact_sent') === true,
         ];

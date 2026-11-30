@@ -22,6 +22,11 @@ class Partner extends Model implements HasMedia, PublishableContract, Translatab
 {
     use HasCmsMedia, HasTranslations, Publishable;
 
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('images')->singleFile();
+    }
+
     protected $fillable = [
         'name',
         'sort_order',

@@ -69,7 +69,7 @@ final class PublicPath
             return self::localized(
                 $locale,
                 $locale === Locale::English->value ? 'inspection-centres' : 'centres-de-controle',
-            );
+            ).'#centre-'.$model->getKey();
         }
 
         if ($model instanceof Post) {

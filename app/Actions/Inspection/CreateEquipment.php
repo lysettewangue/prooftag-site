@@ -20,9 +20,13 @@ final class CreateEquipment
     {
         Gate::forUser($actor)->authorize('create', Equipment::class);
 
+        $sortOrder = isset($data['sort_order'])
+            ? max(1, (int) $data['sort_order'])
+            : ((int) Equipment::withTrashed()->max('sort_order')) + 1;
+
         $equipment = Equipment::query()->create([
             'lifecycle' => EquipmentLifecycle::from((string) ($data['lifecycle'] ?? EquipmentLifecycle::Current->value)),
-            'sort_order' => (int) ($data['sort_order'] ?? 0),
+            'sort_order' => $sortOrder,
             'publication_status' => PublicationStatus::Draft,
         ]);
 

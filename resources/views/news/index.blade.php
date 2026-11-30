@@ -139,7 +139,11 @@
                             $title = $translation?->title ?: $copy['fallback_title'];
                             $summary = $translation?->summary;
                             $href = \App\Support\PublicPath::for($post, $locale);
-                            $image = $post->getFirstMediaUrl('images') ?: asset('images/content/news/default-cover.svg');
+                            $media = $post->getFirstMedia('images');
+                            $image = $media?->getUrl() ?: asset('images/content/news/default-cover.svg');
+                            $imageAlt = $media !== null
+                                ? ($locale === 'en' ? ($media->altEn() ?: $media->altFr()) : ($media->altFr() ?: $media->altEn()))
+                                : '';
                             $category = $post->categories->first()?->translationFor($locale)?->name;
                             $kindLabel = $kindLabels[$post->kind->value] ?? $post->kind->value;
                             $badge = $category ?: $kindLabel;
@@ -148,7 +152,7 @@
                         <li class="public-scroll-reveal public-scroll-reveal-delay-{{ $index % 3 }}" data-news-row data-public-reveal>
                             <article class="news-hub-card">
                                 <a href="{{ $href }}" class="news-hub-card__media" aria-label="{{ $title }}">
-                                    <img src="{{ $image }}" alt="" width="800" height="480" loading="lazy">
+                                    <img src="{{ $image }}" alt="{{ $imageAlt }}" width="800" height="480" loading="lazy">
                                     <strong>{{ $badge }}</strong>
                                 </a>
 
@@ -180,14 +184,16 @@
             @endif
             @endif
 
-            <aside class="news-hub-upcoming public-scroll-reveal" data-public-reveal>
-                <span aria-hidden="true"><x-public.icon name="info" :size="27" stroke-width="1.85" /></span>
-                <div>
-                    <h2 id="news-upcoming-title">{{ $copy['upcoming_title'] }}</h2>
-                    <p>{{ $copy['upcoming_body'] }}</p>
-                </div>
-                <span class="news-hub-upcoming__mark" aria-hidden="true"><x-public.icon name="newspaper" :size="56" stroke-width="1.45" /></span>
-            </aside>
+            @if ($posts->total() === 0 && ! $hasFilters)
+                <aside class="news-hub-upcoming public-scroll-reveal" data-public-reveal>
+                    <span aria-hidden="true"><x-public.icon name="info" :size="27" stroke-width="1.85" /></span>
+                    <div>
+                        <h2 id="news-upcoming-title">{{ $copy['upcoming_title'] }}</h2>
+                        <p>{{ $copy['upcoming_body'] }}</p>
+                    </div>
+                    <span class="news-hub-upcoming__mark" aria-hidden="true"><x-public.icon name="newspaper" :size="56" stroke-width="1.45" /></span>
+                </aside>
+            @endif
         </div>
     </section>
 </x-layouts.public>

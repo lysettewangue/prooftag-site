@@ -42,11 +42,12 @@ class RepresentativeCentreSeeder extends Seeder
                         'slug' => $row['slug'],
                         'name' => $row['operator_name'],
                         'address_line' => $row['city'],
-                        'body' => $row['status'] === CentreVerificationStatus::Unverified
+                        'body' => $centre->translationFor($locale)?->body,
+                        'internal_notes' => $row['status'] === CentreVerificationStatus::Unverified
                             ? ($locale === 'fr'
                                 ? 'Sous-ensemble local. VER-03 reste ouvert (~35, doublons). Ne pas inventer téléphone, e-mail ou coordonnées.'
                                 : 'Local subset. VER-03 stays open (~35, duplicates). Do not invent phone, email, or coordinates.')
-                            : null,
+                            : ($centre->translationFor($locale)?->internal_notes),
                     ],
                 );
             }

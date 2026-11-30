@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Partners\Pages;
 
 use App\Actions\Corporate\CreatePartner as CreatePartnerAction;
 use App\Actions\Corporate\TranslatePartner;
+use App\Actions\Media\AttachMedia;
 use App\Domain\Exceptions\DomainRuleViolation;
 use App\Enums\Locale;
 use App\Filament\Resources\Partners\PartnerResource;
@@ -16,6 +17,7 @@ use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -52,6 +54,17 @@ final class CreatePartner extends CreateRecord
                     if (is_array($english) && (filled($english['slug'] ?? null) || filled($english['blurb'] ?? null))) {
                         (new TranslatePartner)->handle($created, $user, $this->translationPayload(Locale::English->value, $english));
                     }
+                }
+
+                $logo = $data['logo'] ?? null;
+                $file = is_array($logo) ? (array_values($logo)[0] ?? null) : $logo;
+
+                if ($file instanceof UploadedFile) {
+                    (new AttachMedia)->handle($created, $user, $file, 'images', [
+                        'alt.fr' => (string) ($data['logo_alt_fr'] ?? ''),
+                        'alt.en' => (string) ($data['logo_alt_en'] ?? ''),
+                        'rights' => 'PROOFTAG-CATIS',
+                    ]);
                 }
 
                 return $created;

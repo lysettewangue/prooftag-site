@@ -13,9 +13,9 @@ use App\Models\Product;
 use App\Models\TeamMember;
 use App\Services\Seo\SeoMeta;
 use App\Services\Seo\SeoMetaResolver;
-use App\Support\ContentCache;
 use App\Support\PublicPath;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 
 final class CorporatePageQuery
 {
@@ -48,6 +48,7 @@ final class CorporatePageQuery
      *     seo: SeoMeta,
      *     breadcrumbs: list<array{label: string, url: string|null}>,
      *     section_links: list<array{label: string, url: string, active: bool}>,
+     *     section_pages: SupportCollection<string, Page>,
      *     members: Collection<int, TeamMember>,
      *     partners: Collection<int, Partner>,
      *     careers: Collection<int, Career>,
@@ -57,7 +58,8 @@ final class CorporatePageQuery
      */
     public function forCode(PageCode $code, string $locale): array
     {
-        $page = $this->publishedPage($code, $locale);
+        $sectionPages = $this->sectionPages($locale);
+        $page = $sectionPages->get($code->value);
 
         if (! $page instanceof Page) {
             abort(404);
@@ -78,8 +80,9 @@ final class CorporatePageQuery
             'title' => $title,
             'blocks' => $blocks,
             'seo' => $this->seo->forModel($page, $locale),
-            'breadcrumbs' => $this->breadcrumbs($code, $locale, $title),
-            'section_links' => $this->sectionLinks($locale, $code),
+            'breadcrumbs' => $this->breadcrumbs($code, $locale, $title, $sectionPages),
+            'section_links' => $this->sectionLinks($locale, $code, $sectionPages),
+            'section_pages' => $sectionPages,
             'members' => in_array($code, [PageCode::About, PageCode::Team], true)
                 ? $this->team->publishedForLocale($locale)
                 : new Collection,
@@ -97,35 +100,15 @@ final class CorporatePageQuery
         ];
     }
 
-    private function publishedPage(PageCode $code, string $locale): ?Page
-    {
-        $id = ContentCache::rememberNullableId(
-            ContentCache::page($code->value, $locale),
-            function () use ($code, $locale): ?int {
-                $id = Page::query()
-                    ->where('code', $code)
-                    ->publiclyVisible(now())
-                    ->forLocale($locale)
-                    ->value('id');
-
-                return $id !== null ? (int) $id : null;
-            },
-        );
-
-        if ($id === null) {
-            return null;
-        }
-
-        return Page::query()
-            ->whereKey($id)
-            ->with(['translations' => fn ($query) => $query->where('locale', $locale)])
-            ->first();
-    }
-
     /**
      * @return list<array{label: string, url: string|null}>
      */
-    private function breadcrumbs(PageCode $code, string $locale, string $title): array
+    private function breadcrumbs(
+        PageCode $code,
+        string $locale,
+        string $title,
+        SupportCollection $sectionPages,
+    ): array
     {
         if ($code === PageCode::About) {
             return [
@@ -133,7 +116,7 @@ final class CorporatePageQuery
             ];
         }
 
-        $about = $this->publishedPage(PageCode::About, $locale);
+        $about = $sectionPages->get(PageCode::About->value);
         $aboutTitle = $about?->translationFor($locale)?->title
             ?: PageCode::About->titles()[$locale];
         $aboutUrl = $about instanceof Page
@@ -149,7 +132,11 @@ final class CorporatePageQuery
     /**
      * @return list<array{label: string, url: string, active: bool}>
      */
-    private function sectionLinks(string $locale, PageCode $current): array
+    private function sectionLinks(
+        string $locale,
+        PageCode $current,
+        SupportCollection $sectionPages,
+    ): array
     {
         $links = [];
 
@@ -158,7 +145,7 @@ final class CorporatePageQuery
                 continue;
             }
 
-            $page = $this->publishedPage($code, $locale);
+            $page = $sectionPages->get($code->value);
 
             if (! $page instanceof Page) {
                 continue;
@@ -180,5 +167,25 @@ final class CorporatePageQuery
         }
 
         return $links;
+    }
+
+    /**
+     * @return SupportCollection<string, Page>
+     */
+    private function sectionPages(string $locale): SupportCollection
+    {
+        return Page::query()
+            ->whereIn('code', array_map(
+                static fn (PageCode $code): string => $code->value,
+                self::ABOUT_SECTION,
+            ))
+            ->publiclyVisible(now())
+            ->forLocale($locale)
+            ->with([
+                'translations' => fn ($query) => $query->where('locale', $locale),
+                'media',
+            ])
+            ->get()
+            ->keyBy(static fn (Page $page): string => $page->code->value);
     }
 }

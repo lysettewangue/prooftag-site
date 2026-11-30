@@ -10,6 +10,7 @@ use App\Enums\ResourceRegulatoryStatus;
 use App\Models\Concerns\HasCmsMedia;
 use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\Publishable;
+use App\Support\ContentCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -29,6 +30,7 @@ class Resource extends Model implements HasMedia, PublishableContract, Translata
         'authority',
         'issued_on',
         'relates_to_ct',
+        'sort_order',
         'publication_status',
         'published_at',
         'scheduled_for',
@@ -43,7 +45,21 @@ class Resource extends Model implements HasMedia, PublishableContract, Translata
             'regulatory_status' => ResourceRegulatoryStatus::class,
             'issued_on' => 'date',
             'relates_to_ct' => 'boolean',
+            'sort_order' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(static function (): void {
+            ContentCache::flush();
+        });
+        static::deleted(static function (): void {
+            ContentCache::flush();
+        });
+        static::restored(static function (): void {
+            ContentCache::flush();
+        });
     }
 
     /**

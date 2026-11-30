@@ -14,6 +14,8 @@ use App\Filament\Support\SavesViaDomainActions;
 use App\Models\Career;
 use App\Models\User;
 use App\Support\BodyContent;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
@@ -27,6 +29,21 @@ final class EditCareer extends EditRecord
     use SavesViaDomainActions;
 
     protected static string $resource = CareerResource::class;
+
+    /**
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            ...$this->publicationActions(),
+            DeleteAction::make()
+                ->label('Supprimer')
+                ->modalHeading('Placer cette offre dans la corbeille ?')
+                ->modalDescription('L’offre pourra être restaurée depuis le filtre « Corbeille ».')
+                ->successNotificationTitle('Offre placée dans la corbeille.'),
+        ];
+    }
 
     /**
      * @param  array<string, mixed>  $data

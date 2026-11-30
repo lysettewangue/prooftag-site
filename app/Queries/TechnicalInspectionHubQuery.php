@@ -13,7 +13,9 @@ use App\Models\SecurityPoint;
 use App\Services\Seo\SeoMeta;
 use App\Services\Seo\SeoMetaResolver;
 use App\Support\ContentCache;
+use App\Support\PageOverview;
 use App\Support\PublicPath;
+use App\Support\PublicEditorialCopy;
 use App\Support\TechnicalInspectionVisual;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
@@ -31,6 +33,7 @@ final class TechnicalInspectionHubQuery
      *     page: Page,
      *     title: string,
      *     blocks: list<array<string, mixed>>,
+     *     overview_text: string,
      *     seo: SeoMeta,
      *     security_points: Collection<int, SecurityPoint>,
      *     equipment_items: SupportCollection<int, array{
@@ -66,6 +69,8 @@ final class TechnicalInspectionHubQuery
             'page' => $page,
             'title' => $title,
             'blocks' => $blocks,
+            'overview_text' => PublicEditorialCopy::firstParagraphText(PageOverview::toForm($blocks))
+                ?? (string) __('ui.technical_inspection.lede', locale: $locale),
             'seo' => $this->seo->forModel($page, $locale),
             'security_points' => $this->securityPoints->publishedForLocale($locale),
             'equipment_items' => $this->equipmentItems($locale),

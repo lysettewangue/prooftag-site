@@ -4,19 +4,24 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Enums\Locale;
 use Illuminate\Support\Facades\Cache;
 
 final class ContentCache
 {
+    private const GENERATION_KEY = 'content.generation';
+
+    private const MISSING = '__content_cache_missing__';
+
+    private static ?int $generation = null;
+
     public static function products(string $locale): string
     {
-        return "catalog.products.{$locale}";
+        return self::key("catalog.products.{$locale}");
     }
 
     public static function expertises(string $locale): string
     {
-        return "catalog.expertises.{$locale}";
+        return self::key("catalog.expertises.{$locale}");
     }
 
     public static function homePage(string $locale): string
@@ -26,52 +31,67 @@ final class ContentCache
 
     public static function page(string $code, string $locale): string
     {
-        return "pages.{$code}.{$locale}";
+        return self::key("pages.{$code}.{$locale}");
     }
 
     public static function teamMembers(string $locale): string
     {
-        return "catalog.team.{$locale}";
+        return self::key("catalog.team.{$locale}");
     }
 
     public static function partners(string $locale): string
     {
-        return "catalog.partners.{$locale}";
+        return self::key("catalog.partners.{$locale}");
     }
 
     public static function securityPoints(string $locale): string
     {
-        return "catalog.security_points.{$locale}";
+        return self::key("catalog.security_points.{$locale}");
     }
 
     public static function equipment(string $locale): string
     {
-        return "catalog.equipment.{$locale}";
+        return self::key("catalog.equipment.{$locale}");
     }
 
     public static function centres(string $locale): string
     {
-        return "catalog.centres.{$locale}";
+        return self::key("catalog.centres.{$locale}");
     }
 
     public static function resources(string $locale): string
     {
-        return "catalog.resources.{$locale}";
+        return self::key("catalog.resources.{$locale}");
     }
 
     public static function posts(string $locale): string
     {
-        return "catalog.posts.{$locale}";
+        return self::key("catalog.posts.{$locale}");
     }
 
     public static function careers(string $locale): string
     {
-        return "catalog.careers.{$locale}";
+        return self::key("catalog.careers.{$locale}");
     }
 
     public static function sitemap(): string
     {
-        return 'seo.sitemap';
+        return self::key('seo.sitemap');
+    }
+
+    public static function publicHeader(string $locale): string
+    {
+        return self::key("layout.header.{$locale}");
+    }
+
+    public static function publicFooter(string $locale): string
+    {
+        return self::key("layout.footer.{$locale}");
+    }
+
+    public static function dashboardMetrics(int $userId, string $accessFingerprint): string
+    {
+        return self::key("admin.dashboard.{$userId}.{$accessFingerprint}");
     }
 
     /**
@@ -82,16 +102,16 @@ final class ContentCache
      */
     public static function rememberIds(string $key, callable $resolver): array
     {
-        if (Cache::has($key)) {
-            $cached = Cache::get($key);
+        $cached = Cache::get($key, self::MISSING);
 
-            if (is_array($cached)) {
-                return array_values(array_map(
-                    static fn (mixed $id): int => (int) $id,
-                    $cached,
-                ));
-            }
+        if (is_array($cached)) {
+            return array_values(array_map(
+                static fn (mixed $id): int => (int) $id,
+                $cached,
+            ));
+        }
 
+        if ($cached !== self::MISSING) {
             Cache::forget($key);
         }
 
@@ -107,17 +127,17 @@ final class ContentCache
      */
     public static function rememberNullableId(string $key, callable $resolver): ?int
     {
-        if (Cache::has($key)) {
-            $cached = Cache::get($key);
+        $cached = Cache::get($key, self::MISSING);
 
-            if ($cached === null) {
-                return null;
-            }
+        if ($cached === null) {
+            return null;
+        }
 
-            if (is_int($cached) || (is_string($cached) && ctype_digit($cached))) {
-                return (int) $cached;
-            }
+        if (is_int($cached) || (is_string($cached) && ctype_digit($cached))) {
+            return (int) $cached;
+        }
 
+        if ($cached !== self::MISSING) {
             Cache::forget($key);
         }
 
@@ -130,35 +150,32 @@ final class ContentCache
 
     public static function flush(): void
     {
-        foreach (Locale::codes() as $locale) {
-            Cache::forget(self::products($locale));
-            Cache::forget(self::expertises($locale));
-            Cache::forget(self::teamMembers($locale));
-            Cache::forget(self::partners($locale));
-            Cache::forget(self::securityPoints($locale));
-            Cache::forget(self::equipment($locale));
-            Cache::forget(self::centres($locale));
-            Cache::forget(self::resources($locale));
-            Cache::forget(self::posts($locale));
-            Cache::forget(self::careers($locale));
+        Cache::add(self::GENERATION_KEY, 1, now()->addYears(10));
+        $generation = Cache::increment(self::GENERATION_KEY);
 
-            foreach ([
-                'home',
-                'about',
-                'organisation',
-                'history',
-                'team',
-                'partners',
-                'careers',
-                'contact',
-                'legal_notice',
-                'privacy',
-                'technical_inspection',
-            ] as $code) {
-                Cache::forget(self::page($code, $locale));
-            }
+        if (! is_int($generation)) {
+            $generation = ((int) Cache::get(self::GENERATION_KEY, 1)) + 1;
+            Cache::forever(self::GENERATION_KEY, $generation);
         }
 
-        Cache::forget(self::sitemap());
+        self::$generation = $generation;
+    }
+
+    private static function key(string $suffix): string
+    {
+        return 'content.v'.self::generation().'.'.$suffix;
+    }
+
+    private static function generation(): int
+    {
+        if (self::$generation !== null) {
+            return self::$generation;
+        }
+
+        $generation = Cache::get(self::GENERATION_KEY, 1);
+
+        self::$generation = is_numeric($generation) ? max(1, (int) $generation) : 1;
+
+        return self::$generation;
     }
 }

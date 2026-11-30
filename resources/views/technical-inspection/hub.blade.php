@@ -32,7 +32,7 @@
                 <div class="ct-product-hero__content public-reveal">
                     <h1 id="ti-hub-title">{{ $title }}</h1>
                     <span class="ti-hub-hero__title-line" aria-hidden="true"></span>
-                    <p class="ct-product-hero__lede">{{ $copy['lede'] }}</p>
+                    <p class="ct-product-hero__lede">{{ $overview_text }}</p>
                 </div>
 
                 <figure class="ct-product-hero__visual ti-hub-hero__visual public-reveal">
@@ -122,6 +122,10 @@
                     <span class="public-title-rule" aria-hidden="true"></span>
                     <p>{{ $copy['schema_lede'] }}</p>
                 </header>
+                <a class="ti-hub-text-link public-reveal" href="{{ $points_url }}">
+                    {{ $copy['points_action'] }}
+                    <x-public.icon name="arrow-right" :size="17" stroke-width="1.9" />
+                </a>
             </div>
 
             <figure class="ti-hub-security__schema public-reveal">
@@ -177,6 +181,10 @@
                     <span class="public-title-rule" aria-hidden="true"></span>
                     <p>{{ $copy['equipment_lede'] }}</p>
                 </header>
+                <a class="ti-hub-text-link public-reveal" href="{{ $equipment_url }}">
+                    {{ $copy['equipment_action'] }}
+                    <x-public.icon name="arrow-right" :size="17" stroke-width="1.9" />
+                </a>
             </div>
 
             @if ($equipment_items->isEmpty())
@@ -204,6 +212,12 @@
                                         <div class="ti-hub-equipment__body">
                                             {!! $entry['body_html'] !!}
                                         </div>
+                                    @endif
+                                    @if ($entry['href'])
+                                        <a class="ti-hub-card-link" href="{{ $entry['href'] }}">
+                                            {{ $copy['equipment_card_action'] }}
+                                            <x-public.icon name="arrow-right" :size="17" stroke-width="1.9" />
+                                        </a>
                                     @endif
                                 </div>
                             </article>

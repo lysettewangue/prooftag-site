@@ -11,9 +11,9 @@ use App\Models\CareerTranslation;
 use App\Models\User;
 use App\Support\BodyContent;
 use App\Support\ContentCache;
+use App\Support\UniqueTranslationSlug;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 
 final class TranslateCareer
 {
@@ -35,24 +35,16 @@ final class TranslateCareer
             throw new DomainRuleViolation('Career title is required.');
         }
 
-        $slug = trim((string) ($data['slug'] ?? ''));
-
-        if ($slug === '') {
-            $slug = Str::slug($title);
-        }
+        $slug = UniqueTranslationSlug::make(
+            CareerTranslation::class,
+            'career_id',
+            (int) $career->id,
+            $locale->value,
+            trim((string) ($data['slug'] ?? '')) ?: $title,
+        );
 
         if ($slug === '') {
             throw new DomainRuleViolation('Career slug is required.');
-        }
-
-        $duplicate = CareerTranslation::query()
-            ->where('locale', $locale->value)
-            ->where('slug', $slug)
-            ->where('career_id', '!=', $career->id)
-            ->exists();
-
-        if ($duplicate) {
-            throw new DomainRuleViolation('Career slugs must be unique per locale.');
         }
 
         $translation = $career->translations()->updateOrCreate(

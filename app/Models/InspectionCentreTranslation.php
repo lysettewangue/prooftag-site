@@ -16,6 +16,7 @@ class InspectionCentreTranslation extends Model
         'name',
         'address_line',
         'body',
+        'internal_notes',
         'meta_title',
         'meta_description',
         'canonical_path',

@@ -25,7 +25,7 @@ class SiteSettingSeeder extends Seeder
             'social_linkedin' => 'https://www.linkedin.com/company/prooftag-catis-sa',
             'social_facebook' => 'https://www.facebook.com/prooftag-catis-100322071669817',
             'social_x' => 'https://x.com/ProoftagCatis',
-            'social_youtube' => 'https://www.youtube.com/',
+            'social_youtube' => null,
             'social_instagram' => null,
             'geo_latitude' => null,
             'geo_longitude' => null,
@@ -35,12 +35,18 @@ class SiteSettingSeeder extends Seeder
 
         $setting->translations()->updateOrCreate(
             ['locale' => 'fr'],
-            ['tagline' => null],
+            [
+                'tagline' => null,
+                'opening_hours' => 'Du lundi au samedi, 24 h/24',
+            ],
         );
 
         $setting->translations()->updateOrCreate(
             ['locale' => 'en'],
-            ['tagline' => 'Cameroon Technology Information Services'],
+            [
+                'tagline' => 'Cameroon Technology Information Services',
+                'opening_hours' => 'Monday to Saturday, 24 hours a day',
+            ],
         );
     }
 }

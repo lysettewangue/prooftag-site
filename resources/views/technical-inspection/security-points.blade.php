@@ -2,7 +2,6 @@
     use App\Support\TechnicalInspectionVisual;
 
     $copy = __('ui.security_points');
-    $hubCopy = __('ui.technical_inspection');
     $locale = app()->getLocale();
 @endphp
 
@@ -14,95 +13,81 @@
     :image="$seo->image"
     :type="$seo->type"
 >
-    <section class="public-hero-mesh border-b border-line" aria-labelledby="security-points-title">
-        <div class="public-page-start mx-auto grid max-w-site items-start gap-8 px-gutter-compact medium:grid-cols-2 medium:gap-10 medium:px-gutter-medium">
-            <div>
-                <a
-                    href="{{ $hub_url }}"
-                    class="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-brand-azure-700 uppercase hover:text-brand-cyan-500"
-                >
-                    <x-public.icon name="arrow-right" :size="14" stroke-width="1.75" class="rotate-180" />
-                    {{ $hubCopy['eyebrow'] }}
+    <section class="products-hero" aria-labelledby="security-points-title">
+        <img
+            class="products-hero__image"
+            src="{{ asset('images/content/technical-inspection/control-centre-ecosystem.webp') }}"
+            alt=""
+            width="1774"
+            height="887"
+            fetchpriority="high"
+        >
+        <div class="products-hero__wash" aria-hidden="true"></div>
+
+        <div class="products-hero__inner">
+            <nav class="products-hero__breadcrumb public-reveal" aria-label="{{ $copy['title'] }}">
+                <a href="{{ locale_route('home') }}" aria-label="{{ __('ui.brand_home') }}">
+                    <x-public.icon name="home" :size="17" stroke-width="2" />
                 </a>
+                <x-public.icon name="chevron-right" :size="15" stroke-width="2" />
+                <a href="{{ $hub_url }}">{{ __('ui.navigation.items.technical_inspection') }}</a>
+                <x-public.icon name="chevron-right" :size="15" stroke-width="2" />
+                <span aria-current="page">{{ $copy['title'] }}</span>
+            </nav>
 
-                <p class="mt-5 text-label font-bold tracking-[0.18em] text-brand-cyan-500 uppercase">
-                    {{ $copy['eyebrow'] }}
-                </p>
-                <h1 id="security-points-title" class="mt-3 text-heading-1-compact font-bold tracking-heading text-ink medium:text-heading-1">
-                    {{ $copy['title'] }}
-                </h1>
-                <p class="mt-4 max-w-xl text-body-lg-compact leading-relaxed text-muted medium:text-body-lg">
-                    {{ $copy['lede'] }}
-                </p>
+            <div class="products-hero__copy">
+                <h1 id="security-points-title" class="public-reveal">{{ $copy['title'] }}</h1>
+                <p class="public-reveal public-reveal-delay-1">{{ $copy['lede'] }}</p>
             </div>
-
-            <figure class="public-media-zoom overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
-                <img
-                    src="{{ TechnicalInspectionVisual::process() }}"
-                    alt=""
-                    class="aspect-[16/10] w-full object-cover object-center"
-                    width="1200"
-                    height="750"
-                    fetchpriority="high"
-                >
-            </figure>
         </div>
     </section>
 
-    <section class="bg-white py-12 medium:py-16 wide:py-20" aria-labelledby="security-points-title">
-        <div class="mx-auto max-w-site px-gutter-compact medium:px-gutter-medium">
+    <section class="ti-hub-security" aria-labelledby="security-points-catalog-title">
+        <div class="ct-product-section">
+            <div class="ti-hub-security__intro">
+                <header class="ct-product-section__header public-reveal">
+                    <p class="ct-product-section__eyebrow">{{ $copy['catalog_eyebrow'] }}</p>
+                    <h2 id="security-points-catalog-title">{{ $copy['catalog_title'] }}</h2>
+                    <span class="public-title-rule" aria-hidden="true"></span>
+                    <p>{{ $copy['catalog_body'] }}</p>
+                </header>
+            </div>
+
+            <figure class="ti-hub-security__schema public-reveal">
+                <img src="{{ TechnicalInspectionVisual::schema() }}" alt="{{ $copy['schema_alt'] }}" width="1600" height="900" loading="eager">
+            </figure>
+
             @if ($security_points->isEmpty())
-                <x-public.empty-state
-                    :title="$copy['empty_title']"
-                    :action-href="$hub_url"
-                    :action-label="$copy['empty_action']"
-                    data-security-points-empty
-                >
+                <x-public.empty-state :title="$copy['empty_title']" :action-href="$hub_url" :action-label="$copy['empty_action']" data-security-points-empty>
                     {{ $copy['empty_body'] }}
                 </x-public.empty-state>
             @else
-                <div class="grid gap-8 medium:grid-cols-[minmax(0,1.45fr)_minmax(14rem,0.55fr)]" data-security-points>
-                    <div class="space-y-3">
-                        @foreach ($security_points as $point)
-                            @php
-                                $translation = $point->translationFor($locale);
-                                $pointTitle = $translation?->title ?? $copy['point_fallback'];
-                            @endphp
-                            <x-public.accordion
-                                :title="$pointTitle"
-                                :number="$point->sort_order.'.'"
-                                :open="$loop->first"
-                            >
-                                @if (filled($translation?->body))
-                                    <p class="whitespace-pre-line">{{ $translation->body }}</p>
-                                @endif
-                            </x-public.accordion>
-                        @endforeach
-                    </div>
+                <ol class="ti-hub-points__grid" data-security-points>
+                    @foreach ($security_points as $point)
+                        @php
+                            $translation = $point->translationFor($locale);
+                            $pointTitle = $translation?->title ?? $copy['point_fallback'];
+                            $icon = TechnicalInspectionVisual::pointIcon((int) $point->sort_order);
+                        @endphp
+                        <li id="point-{{ $point->sort_order }}" class="ti-hub-point public-reveal" style="--ct-delay: {{ ((int) $point->sort_order % 4) * 45 }}ms">
+                            <div class="ti-hub-point__top">
+                                <span class="ti-hub-point__icon" aria-hidden="true">
+                                    <x-public.icon :name="$icon" :size="21" stroke-width="1.8" />
+                                </span>
+                                <span class="ti-hub-point__number">{{ str_pad((string) $point->sort_order, 2, '0', STR_PAD_LEFT) }}</span>
+                            </div>
+                            <h4>{{ $pointTitle }}</h4>
+                            @if (filled($translation?->body))
+                                <p>{{ $translation->body }}</p>
+                            @endif
+                        </li>
+                    @endforeach
+                </ol>
 
-                    <aside class="space-y-4 medium:sticky medium:top-28 medium:self-start">
-                        <figure class="overflow-hidden rounded-2xl border border-line bg-surface-subtle shadow-soft">
-                            <img
-                                src="{{ TechnicalInspectionVisual::fieldCheck() }}"
-                                alt=""
-                                class="aspect-[4/3] w-full object-cover"
-                                width="560"
-                                height="420"
-                                loading="lazy"
-                            >
-                        </figure>
-                        <figure class="overflow-hidden rounded-2xl border border-line bg-surface-subtle shadow-soft">
-                            <img
-                                src="{{ TechnicalInspectionVisual::equipment() }}"
-                                alt=""
-                                class="aspect-[4/3] w-full object-cover"
-                                width="560"
-                                height="420"
-                                loading="lazy"
-                            >
-                        </figure>
-                    </aside>
-                </div>
+                <aside class="ti-hub-role public-reveal">
+                    <span aria-hidden="true"><x-public.icon name="info" :size="20" stroke-width="1.9" /></span>
+                    <p><strong>{{ $copy['note_title'] }}.</strong> {{ $copy['note_body'] }}</p>
+                </aside>
             @endif
         </div>
     </section>

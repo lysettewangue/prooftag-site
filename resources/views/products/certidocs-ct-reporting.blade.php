@@ -4,12 +4,9 @@
     $locale = app()->getLocale();
     $indexUrl = route($locale.'.products.index');
     $contactUrl = route($locale.'.contact');
-    $productImages = [
-        'CERTIDOCS_CT' => 'images/content/products/certidocs-ct-card.webp',
-        'CT_VERIF' => 'images/content/products/ct-verif-card.webp',
-        'DOSER' => 'images/content/products/doser-card.webp',
-        'VIDEO_ENFORCEMENT' => 'images/content/products/video-enforcement-card.webp',
-    ];
+    $heroImage = \App\Support\ProductVisual::imageFor($product);
+    $heroAlt = \App\Support\ProductVisual::altFor($product, $locale);
+    $heroLede = \App\Support\PublicEditorialCopy::summary($translation->summary) ?? $page['hero_lede'];
     $productDescriptions = __('ui.products.catalog_descriptions');
     $interfaceImages = [
         'images/content/products/certidocs-reporting-card.webp',
@@ -45,7 +42,7 @@
                         {{ $page['hero_eyebrow'] }}
                     </p>
                     <h1 id="reporting-product-title">{{ $product->public_name }}</h1>
-                    <p class="ct-product-hero__lede">{{ $page['hero_lede'] }}</p>
+                    <p class="ct-product-hero__lede">{{ $heroLede }}</p>
 
                     <ul class="ct-product-hero__tags" aria-label="{{ $product->public_name }}">
                         @foreach ($page['hero_tags'] as $tag)
@@ -65,7 +62,7 @@
                 </div>
 
                 <figure class="ct-product-hero__visual public-reveal">
-                    <img src="{{ asset('images/content/products/certidocs-reporting-card.webp') }}" alt="{{ $page['hero_alt'] }}" width="1536" height="1024" fetchpriority="high">
+                    <img src="{{ $heroImage }}" alt="{{ $heroAlt }}" width="1536" height="1024" fetchpriority="high">
                     <figcaption>
                         <span class="ct-product-hero__visual-icon" aria-hidden="true"><x-public.icon name="chart-column" :size="22" stroke-width="1.9" /></span>
                         <span><strong>{{ $product->public_name }}</strong>{{ $copy['domains']['CERTIDOCS_CT_REPORTING'] }}</span>
@@ -98,8 +95,12 @@
             <div class="ct-product-overview__content public-reveal">
                 <p class="ct-product-section__eyebrow">{{ $page['overview_eyebrow'] }}</p>
                 <h2 id="reporting-overview-title">{{ $page['overview_title'] }}</h2>
-                <p>{{ $page['overview_body'] }}</p>
-                <p>{{ $page['overview_body_secondary'] }}</p>
+                @if (filled($body_html))
+                    <div class="ct-product-overview__editorial">{!! $body_html !!}</div>
+                @else
+                    <p>{{ $page['overview_body'] }}</p>
+                    <p>{{ $page['overview_body_secondary'] }}</p>
+                @endif
                 <ul class="ct-product-check-list">
                     @foreach ($page['overview_points'] as $point)
                         <li><span aria-hidden="true"><x-public.icon name="check" :size="16" stroke-width="2.2" /></span>{{ $point }}</li>
@@ -188,18 +189,22 @@
                 <ul class="ct-product-related__grid">
                     @foreach ($siblings as $index => $sibling)
                         @php
-                            $code = $sibling->code->value;
+                            $code = $sibling->codeValue();
                             $href = \App\Support\PublicPath::for($sibling, $locale);
-                            $description = $productDescriptions[$code]
-                                ?? \App\Support\PublicEditorialCopy::summary($sibling->translationFor($locale)?->summary);
-                            $image = isset($productImages[$code]) ? asset($productImages[$code]) : $sibling->getFirstMediaUrl('images');
+                            $description = \App\Support\PublicEditorialCopy::summary($sibling->translationFor($locale)?->summary)
+                                ?? $productDescriptions[$code];
+                            $image = \App\Support\ProductVisual::imageFor($sibling);
+                            $imageAlt = \App\Support\ProductVisual::altFor($sibling, $locale);
                         @endphp
                         <li class="public-reveal" style="--ct-delay: {{ $index * 70 }}ms">
                             <article class="ct-product-related__card">
                                 <a href="{{ $href }}" aria-label="{{ $sibling->public_name }}">
-                                    <div class="ct-product-related__media">
+                                    <div @class([
+                                        'ct-product-related__media',
+                                        'ct-product-related__media--contain' => $code === 'DOSER',
+                                    ])>
                                         @if ($image)
-                                            <img src="{{ $image }}" alt="" loading="lazy">
+                                            <img src="{{ $image }}" alt="{{ $imageAlt }}" loading="lazy">
                                         @else
                                             <span aria-hidden="true"><x-public.icon name="chart-column" :size="30" stroke-width="1.8" /></span>
                                         @endif

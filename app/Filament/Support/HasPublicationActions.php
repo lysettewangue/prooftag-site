@@ -8,12 +8,14 @@ use App\Actions\Publication\TransitionPublication;
 use App\Domain\Exceptions\DomainRuleViolation;
 use App\Enums\PublicationStatus;
 use App\Models\User;
+use App\Support\CmsPublicUrl;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Notifications\Notification;
 use Filament\Support\Exceptions\Halt;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Auth\Access\AuthorizationException;
 
 trait HasPublicationActions
@@ -31,7 +33,8 @@ trait HasPublicationActions
      */
     protected function publicationActions(): array
     {
-        return [
+        $actions = [
+            $this->transitionAction('returnToDraft', 'Remettre en brouillon', PublicationStatus::Draft, 'update'),
             $this->transitionAction('submit', 'Soumettre à relecture', PublicationStatus::UnderReview, 'update'),
             $this->transitionAction('approve', 'Approuver', PublicationStatus::Approved, 'update'),
             $this->transitionAction('publish', 'Publier', PublicationStatus::Published, 'publish'),
@@ -45,6 +48,8 @@ trait HasPublicationActions
                         ->after('now'),
                 ])
                 ->action(function (array $data): void {
+                    $this->savePendingFormChanges();
+
                     $when = $data['scheduled_for'] ?? null;
                     $this->runTransition(PublicationStatus::Scheduled, is_string($when) ? new DateTimeImmutable($when) : null);
                 }),
@@ -52,6 +57,18 @@ trait HasPublicationActions
                 ->color('danger')
                 ->requiresConfirmation(),
         ];
+
+        array_unshift(
+            $actions,
+            Action::make('viewOnSite')
+                ->label('Voir sur le site')
+                ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                ->color('gray')
+                ->url(fn (): ?string => CmsPublicUrl::forRecord($this->getRecord()), shouldOpenInNewTab: true)
+                ->visible(fn (): bool => CmsPublicUrl::forRecord($this->getRecord()) !== null),
+        );
+
+        return $actions;
     }
 
     protected function transitionAction(string $name, string $label, PublicationStatus $to, string $ability): Action
@@ -60,8 +77,21 @@ trait HasPublicationActions
             ->label($label)
             ->visible(fn (): bool => $this->canTransition($to, $ability))
             ->action(function () use ($to): void {
+                $this->savePendingFormChanges();
                 $this->runTransition($to);
             });
+    }
+
+    /**
+     * Publication actions live in the page header, outside the edit form. Persist
+     * the current form state first so an uploaded image or edited copy is never
+     * left in Livewire's temporary storage when an editor clicks "Publier".
+     */
+    protected function savePendingFormChanges(): void
+    {
+        if (method_exists($this, 'save')) {
+            $this->save(shouldRedirect: false, shouldSendSavedNotification: false);
+        }
     }
 
     protected function canTransition(PublicationStatus $to, string $ability): bool

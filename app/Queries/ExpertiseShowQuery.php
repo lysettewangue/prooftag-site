@@ -44,11 +44,15 @@ final class ExpertiseShowQuery
             ->withLocaleSlug($locale, $slug)
             ->with([
                 'translations' => fn ($query) => $query->where('locale', $locale),
+                'media',
                 'products' => fn ($query) => $query
                     ->publiclyVisible(now())
                     ->forLocale($locale)
                     ->orderBy('sort_order')
-                    ->with(['translations' => fn ($translations) => $translations->where('locale', $locale)]),
+                    ->with([
+                        'translations' => fn ($translations) => $translations->where('locale', $locale),
+                        'media',
+                    ]),
             ])
             ->firstOrFail();
 
@@ -60,7 +64,7 @@ final class ExpertiseShowQuery
 
         $title = filled($translation->title)
             ? (string) $translation->title
-            : $expertise->code->titles()[$locale];
+            : ($expertise->coreCode()?->titles()[$locale] ?? $expertise->codeValue());
 
         $rawBody = $this->bodyHtml($translation->body);
         $bodyHtml = PublicEditorialCopy::html($rawBody);
@@ -78,7 +82,10 @@ final class ExpertiseShowQuery
             ->forLocale($locale)
             ->whereKeyNot($expertise->getKey())
             ->orderBy('sort_order')
-            ->with(['translations' => fn ($query) => $query->where('locale', $locale)])
+            ->with([
+                'translations' => fn ($query) => $query->where('locale', $locale),
+                'media',
+            ])
             ->get();
 
         return [

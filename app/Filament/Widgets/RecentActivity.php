@@ -7,6 +7,7 @@ namespace App\Filament\Widgets;
 use App\Filament\Resources\ActivityLog\ActivityLogResource;
 use App\Models\Activity;
 use App\Models\User;
+use App\Support\ActivityPresenter;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Gate;
 final class RecentActivity extends TableWidget
 {
     protected static ?int $sort = 3;
+
+    protected int | string | array $columnSpan = 'full';
 
     public static function canView(): bool
     {
@@ -27,24 +30,34 @@ final class RecentActivity extends TableWidget
     {
         return $table
             ->heading('Activité récente')
-            ->description('Dernières opérations sensibles enregistrées sur la plateforme.')
-            ->query(Activity::query()->with('causer')->latest('id')->limit(6))
+            ->description('Dernières modifications sensibles, hors simples connexions.')
+            ->query(Activity::query()
+                ->where('log_name', 'staff')
+                ->with('causer')
+                ->latest('id')
+                ->limit(6))
             ->columns([
                 TextColumn::make('event')
                     ->label('Action')
                     ->badge()
-                    ->color('info'),
-                TextColumn::make('description')
+                    ->color(fn (Activity $record): string => ActivityPresenter::eventColor($record->event))
+                    ->formatStateUsing(fn (?string $state): string => ActivityPresenter::eventLabel($state)),
+                TextColumn::make('summary')
                     ->label('Description')
-                    ->limit(42),
-                TextColumn::make('causer.email')
+                    ->state(fn (Activity $record): string => ActivityPresenter::summary($record))
+                    ->wrap(),
+                TextColumn::make('actor')
                     ->label('Auteur')
-                    ->placeholder('Système'),
+                    ->state(fn (Activity $record): string => ActivityPresenter::actor($record))
+                    ->wrap(),
                 TextColumn::make('created_at')
-                    ->label('Quand')
-                    ->dateTime('d/m/Y H:i'),
+                    ->label('Date')
+                    ->dateTime('d/m/Y à H:i'),
             ])
             ->recordUrl(fn (Activity $record): string => ActivityLogResource::getUrl('view', ['record' => $record]))
-            ->paginated(false);
+            ->paginated(false)
+            ->emptyStateHeading('Aucune modification récente')
+            ->emptyStateDescription('Les prochaines actions sensibles apparaîtront ici.')
+            ->emptyStateIcon('heroicon-o-clipboard-document-list');
     }
 }

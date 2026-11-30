@@ -14,6 +14,7 @@ use App\Models\SecurityPoint;
 use App\Services\Seo\SeoMeta;
 use App\Services\Seo\SeoMetaResolver;
 use App\Support\ContentCache;
+use App\Support\HomeEditorialContent;
 use Illuminate\Database\Eloquent\Collection;
 
 final class HomePageQuery
@@ -34,6 +35,7 @@ final class HomePageQuery
      *     centres: Collection<int, InspectionCentre>,
      *     posts: Collection<int, Post>,
      *     securityPoints: Collection<int, SecurityPoint>,
+     *     editorial: array<string, string>,
      *     seo: SeoMeta
      * }
      */
@@ -59,6 +61,7 @@ final class HomePageQuery
                 ->orderBy('sort_order')
                 ->take(12)
                 ->get(),
+            'editorial' => HomeEditorialContent::forPage($page, $locale),
             'seo' => $this->documentSeo($locale, $page, $resolved),
         ];
     }

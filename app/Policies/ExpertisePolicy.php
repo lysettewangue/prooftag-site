@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Enums\StaffPermission;
 use App\Enums\StaffRole;
+use App\Enums\PublicationStatus;
 use App\Models\Expertise;
 use App\Models\User;
 use App\Support\StaffAccess;
@@ -26,7 +27,8 @@ final class ExpertisePolicy
 
     public function create(User $user): bool
     {
-        return false;
+        return StaffAccess::canUpdateTechnical($user)
+            && StaffAccess::can($user, StaffPermission::Translate);
     }
 
     public function update(User $user, Expertise $expertise): bool
@@ -36,7 +38,26 @@ final class ExpertisePolicy
 
     public function delete(User $user, Expertise $expertise): bool
     {
-        return false;
+        return StaffAccess::isAdmin($user)
+            && ! $expertise->isCoreExpertise()
+            && in_array($expertise->publication_status, [PublicationStatus::Draft, PublicationStatus::Archived], true);
+    }
+
+    public function forceDelete(User $user, Expertise $expertise): bool
+    {
+        return StaffAccess::isAdmin($user)
+            && ! $expertise->isCoreExpertise()
+            && $expertise->trashed();
+    }
+
+    public function restore(User $user, Expertise $expertise): bool
+    {
+        return StaffAccess::isAdmin($user) && ! $expertise->isCoreExpertise();
+    }
+
+    public function reorder(User $user): bool
+    {
+        return StaffAccess::canUpdateTechnical($user);
     }
 
     public function translate(User $user, Expertise $expertise): bool

@@ -19,6 +19,14 @@ final class ExpertiseVisual
 
     public static function imageFor(Expertise|ExpertiseCode|string $expertise): string
     {
+        if ($expertise instanceof Expertise) {
+            $custom = $expertise->getFirstMediaUrl('images');
+
+            if ($custom !== '') {
+                return $custom;
+            }
+        }
+
         $code = self::code($expertise);
 
         $file = match ($code) {
@@ -35,6 +43,14 @@ final class ExpertiseVisual
 
     public static function iconFor(Expertise|ExpertiseCode|string $expertise): string
     {
+        if ($expertise instanceof Expertise) {
+            $customIcon = trim((string) $expertise->icon);
+
+            if ($customIcon !== '' && LucideIcon::exists($customIcon)) {
+                return $customIcon;
+            }
+        }
+
         $code = self::code($expertise);
 
         return match ($code) {
@@ -47,10 +63,26 @@ final class ExpertiseVisual
         };
     }
 
+    public static function altFor(Expertise $expertise, string $locale): string
+    {
+        $media = $expertise->getFirstMedia('images');
+        $customAlt = $media?->getCustomProperty('alt.'.$locale);
+
+        if (is_string($customAlt) && trim($customAlt) !== '') {
+            return trim($customAlt);
+        }
+
+        $translation = $expertise->translationFor($locale);
+
+        return is_object($translation) && filled($translation->title)
+            ? (string) $translation->title
+            : ($expertise->coreCode()?->titles()[$locale] ?? $expertise->codeValue());
+    }
+
     private static function code(Expertise|ExpertiseCode|string $expertise): string
     {
         if ($expertise instanceof Expertise) {
-            return $expertise->code->value;
+            return $expertise->codeValue();
         }
 
         if ($expertise instanceof ExpertiseCode) {

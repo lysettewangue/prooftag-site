@@ -8,7 +8,6 @@ use App\Enums\Locale;
 use App\Models\Career;
 use App\Models\Equipment;
 use App\Models\Expertise;
-use App\Models\InspectionCentre;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
@@ -79,9 +78,6 @@ final class SitemapQuery
                 $this->pushModel($byLoc, $career, $locale);
             }
 
-            foreach (InspectionCentre::query()->publiclyListed()->forLocale($locale)->with('translations')->get() as $centre) {
-                $this->pushModel($byLoc, $centre, $locale);
-            }
         }
 
         return array_values($byLoc);

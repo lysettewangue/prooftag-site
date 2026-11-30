@@ -33,7 +33,11 @@ final class UpdateResource
             $data['issued_on'] = null;
         }
 
-        $resource->fill(Arr::only($data, ['authority', 'issued_on', 'relates_to_ct']));
+        if (array_key_exists('sort_order', $data)) {
+            $data['sort_order'] = max(1, (int) $data['sort_order']);
+        }
+
+        $resource->fill(Arr::only($data, ['authority', 'issued_on', 'relates_to_ct', 'sort_order']));
         $resource->save();
 
         if (array_key_exists('product_ids', $data) && is_array($data['product_ids'])) {

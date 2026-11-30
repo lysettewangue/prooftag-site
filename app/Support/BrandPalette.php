@@ -7,25 +7,28 @@ namespace App\Support;
 use Filament\Support\Colors\Color;
 
 /**
- * Admin palette derived from the cyan accent in the official logo.
+ * Shared PROOFTAG-CATIS interface palette.
+ *
+ * These values mirror the public design tokens in resources/css/app.css so
+ * the administration and the public website always use the same brand.
  */
 final class BrandPalette
 {
-    public const Azure = '#008FC7';
+    public const Azure = '#0E6697';
 
-    public const Cyan = '#00B8E6';
+    public const Cyan = '#00AEFE';
 
     public const Paper = '#FFFFFF';
 
-    public const AzureDeep = '#00658C';
+    public const AzureDeep = '#0A557C';
 
-    public const AzureDark = '#07546D';
+    public const AzureDark = '#061E4E';
 
-    public const AzureSoft = '#CDEFF8';
+    public const AzureSoft = '#E6F6FC';
 
-    public const AzurePale = '#EAF9FD';
+    public const AzurePale = '#F2F8FC';
 
-    public const AzureMist = '#F3FBFD';
+    public const AzureMist = '#F7F9FB';
 
     public const Ink = '#12222B';
 

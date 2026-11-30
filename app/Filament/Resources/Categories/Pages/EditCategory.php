@@ -13,6 +13,8 @@ use App\Filament\Support\HasPublicationActions;
 use App\Filament\Support\SavesViaDomainActions;
 use App\Models\Category;
 use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
@@ -26,6 +28,21 @@ final class EditCategory extends EditRecord
     use SavesViaDomainActions;
 
     protected static string $resource = CategoryResource::class;
+
+    /**
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            ...$this->publicationActions(),
+            DeleteAction::make()
+                ->label('Supprimer')
+                ->modalHeading('Placer cette catégorie dans la corbeille ?')
+                ->modalDescription('La catégorie pourra être restaurée depuis l’onglet « Corbeille ».')
+                ->successNotificationTitle('Catégorie placée dans la corbeille.'),
+        ];
+    }
 
     /**
      * @param  array<string, mixed>  $data

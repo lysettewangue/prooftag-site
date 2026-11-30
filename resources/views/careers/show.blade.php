@@ -10,48 +10,62 @@
     :image="$seo->image"
     :type="$seo->type"
 >
-    <section class="border-b border-line bg-white" aria-labelledby="career-title">
-        <div class="mx-auto max-w-site public-page-start px-gutter-compact medium:px-gutter-medium">
-            <p class="text-label font-bold tracking-label text-brand-azure-700 uppercase">
-                {{ $copy['eyebrow'] }}
-            </p>
-            <h1 id="career-title" class="mt-3 max-w-3xl text-heading-1-compact font-bold tracking-heading text-ink medium:text-heading-1">
-                {{ $title }}
-            </h1>
+    <section class="career-detail-hero" aria-labelledby="career-title">
+        <div class="career-detail-hero__inner public-page-start">
+            <x-public.breadcrumb :items="$breadcrumbs" />
 
-            <p class="mt-4 text-sm font-semibold text-muted" data-career-meta>
-                {{ $kind_label }}
-                @if ($closes_on)
-                    · {{ $is_closed ? $copy['closed_on'] : $copy['closes_on'] }} {{ $closes_on }}
-                @elseif ($is_closed)
-                    · {{ $copy['closed'] }}
-                @endif
-            </p>
-
-            <div class="mt-8">
-                @if ($is_closed)
-                    <p class="text-sm font-semibold text-muted" data-career-closed>
-                        {{ $copy['closed_message'] }}
+            <div class="career-detail-hero__layout">
+                <div class="career-detail-hero__copy">
+                    <p class="career-detail-hero__eyebrow">{{ $copy['eyebrow'] }}</p>
+                    <div class="career-detail-hero__badges" data-career-meta>
+                        <span>{{ $kind_label }}</span>
+                        <span class="{{ $is_closed ? 'is-closed' : 'is-open' }}">
+                            {{ $is_closed ? $copy['closed'] : $copy['open'] }}
+                        </span>
+                    </div>
+                    <h1 id="career-title">{{ $title }}</h1>
+                    <p class="career-detail-hero__date">
+                        <x-public.icon name="calendar-days" :size="19" stroke-width="1.8" />
+                        @if ($closes_on)
+                            {{ $is_closed ? $copy['closed_on'] : $copy['closes_on'] }} {{ $closes_on }}
+                        @else
+                            {{ $copy['no_deadline'] }}
+                        @endif
                     </p>
-                @elseif ($application_url)
-                    <x-public.button :href="$application_url" target="_blank" rel="noopener noreferrer">
-                        {{ $copy['apply'] }}
-                        <x-public.icon name="external-link" :size="16" class="ml-2" />
-                        <span class="sr-only">{{ __('ui.components.external_link') }}</span>
-                    </x-public.button>
-                @else
-                    <x-public.button :href="$contact_url">
-                        {{ $copy['enquire'] }}
-                    </x-public.button>
-                @endif
+                </div>
+
+                <aside class="career-apply-card" aria-labelledby="career-apply-title">
+                    <span class="career-apply-card__icon" aria-hidden="true">
+                        <x-public.icon name="file-text" :size="25" stroke-width="1.8" />
+                    </span>
+                    <h2 id="career-apply-title">{{ $copy['application_title'] }}</h2>
+                    @if ($is_closed)
+                        <p data-career-closed>{{ $copy['closed_message'] }}</p>
+                    @else
+                        <p>{{ $copy['application_body'] }}</p>
+                        @if ($application_url)
+                            <x-public.button :href="$application_url" target="_blank" rel="noopener noreferrer">
+                                {{ $copy['apply'] }}
+                                <span class="sr-only">{{ __('ui.components.external_link') }}</span>
+                            </x-public.button>
+                        @else
+                            <x-public.button :href="$contact_url">{{ $copy['enquire'] }}</x-public.button>
+                        @endif
+                    @endif
+                </aside>
             </div>
         </div>
     </section>
 
-    <section class="bg-white py-12 medium:py-16 wide:py-20">
-        <div class="mx-auto max-w-site px-gutter-compact medium:px-gutter-medium">
+    <section class="career-detail-content" aria-labelledby="career-details-title">
+        <div class="career-detail-content__inner">
+            <header class="career-detail-content__heading">
+                <p>{{ $copy['details_eyebrow'] }}</p>
+                <h2 id="career-details-title">{{ $copy['details_title'] }}</h2>
+            </header>
+
             @if (filled($body_html))
-                <div class="prose-public max-w-reading text-body text-muted [&_a]:font-semibold [&_a]:text-brand-azure-700 [&_p]:mt-4 [&_p:first-child]:mt-0 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5">
+                <div class="career-detail-content__body prose-public">
                     {!! $body_html !!}
                 </div>
             @else
@@ -62,6 +76,10 @@
                     {{ $copy['body_empty_body'] }}
                 </x-public.empty-state>
             @endif
+
+            <a class="career-detail-content__back" href="{{ $breadcrumbs[1]['url'] }}">
+                {{ $copy['back_to_openings'] }}
+            </a>
         </div>
     </section>
 </x-layouts.public>

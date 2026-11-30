@@ -57,7 +57,7 @@ final class TranslateCentre
         $translation = $centre->translations()->updateOrCreate(
             ['locale' => $locale->value],
             array_merge(
-                Arr::only($data, ['address_line', 'body', 'meta_title', 'meta_description', 'canonical_path']),
+                Arr::only($data, ['address_line', 'body', 'internal_notes', 'meta_title', 'meta_description', 'canonical_path']),
                 [
                     'slug' => $slug,
                     'name' => $name,

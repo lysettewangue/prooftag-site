@@ -18,7 +18,8 @@ final class ContentBlockBuilder
     public static function make(string $name): Builder
     {
         return Builder::make($name)
-            ->label('Blocs')
+            ->label('Contenu de la section')
+            ->helperText('Ajoutez uniquement les contenus utiles. Le site conserve sa mise en page et utilise ses textes actuels lorsqu’un bloc est vide.')
             ->addActionLabel('Ajouter un bloc')
             ->blocks([
                 self::block(ContentBlockType::RichText, [

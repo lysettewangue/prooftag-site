@@ -14,6 +14,7 @@ use App\Support\BodyContent;
 use App\Support\ContentCache;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 final class TranslateExpertise
 {
@@ -25,7 +26,6 @@ final class TranslateExpertise
         Gate::forUser($actor)->authorize('translate', $expertise);
 
         $locale = Locale::from((string) $data['locale']);
-        $slug = $expertise->code->slugs()[$locale->value];
         $title = trim((string) ($data['title'] ?? ''));
 
         if ($title === '') {
@@ -36,7 +36,14 @@ final class TranslateExpertise
             throw new DomainRuleViolation('Expertise titles must not copy product names.');
         }
 
-        if (isset($data['slug']) && $data['slug'] !== $slug) {
+        $coreCode = $expertise->coreCode();
+        $existing = $expertise->translations()->where('locale', $locale->value)->first();
+        $slug = $coreCode?->slugs()[$locale->value]
+            ?? (is_object($existing) && filled($existing->slug)
+                ? (string) $existing->slug
+                : $this->uniqueSlug($locale->value, (string) ($data['slug'] ?? $title), $expertise));
+
+        if ($coreCode !== null && isset($data['slug']) && $data['slug'] !== $slug) {
             throw new DomainRuleViolation('Expertise slugs are frozen to the sitemap fragments.');
         }
 
@@ -59,5 +66,23 @@ final class TranslateExpertise
         ContentCache::flush();
 
         return $translation;
+    }
+
+    private function uniqueSlug(string $locale, string $value, Expertise $expertise): string
+    {
+        $base = Str::slug($value) ?: 'expertise';
+        $candidate = $base;
+        $suffix = 2;
+
+        while (ExpertiseTranslation::query()
+            ->where('locale', $locale)
+            ->where('expertise_id', '!=', $expertise->getKey())
+            ->where('slug', $candidate)
+            ->exists()) {
+            $candidate = $base.'-'.$suffix;
+            $suffix++;
+        }
+
+        return $candidate;
     }
 }

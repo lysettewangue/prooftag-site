@@ -10,9 +10,9 @@ use App\Models\Category;
 use App\Models\CategoryTranslation;
 use App\Models\User;
 use App\Support\ContentCache;
+use App\Support\UniqueTranslationSlug;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 
 final class TranslateCategory
 {
@@ -31,27 +31,19 @@ final class TranslateCategory
         $name = trim((string) ($data['name'] ?? ''));
 
         if ($name === '') {
-            throw new DomainRuleViolation('Category name is required.');
+            throw new DomainRuleViolation('Le nom de la catégorie est obligatoire.');
         }
 
-        $slug = trim((string) ($data['slug'] ?? ''));
+        $slug = UniqueTranslationSlug::make(
+            CategoryTranslation::class,
+            'category_id',
+            (int) $category->id,
+            $locale->value,
+            trim((string) ($data['slug'] ?? '')) ?: $name,
+        );
 
         if ($slug === '') {
-            $slug = Str::slug($name);
-        }
-
-        if ($slug === '') {
-            throw new DomainRuleViolation('Category slug is required.');
-        }
-
-        $duplicate = CategoryTranslation::query()
-            ->where('locale', $locale->value)
-            ->where('slug', $slug)
-            ->where('category_id', '!=', $category->id)
-            ->exists();
-
-        if ($duplicate) {
-            throw new DomainRuleViolation('Category slugs must be unique per locale.');
+            throw new DomainRuleViolation('L’adresse de la catégorie ne peut pas être générée à partir de ce nom.');
         }
 
         $translation = $category->translations()->updateOrCreate(
@@ -66,7 +58,7 @@ final class TranslateCategory
         );
 
         if (! $translation instanceof CategoryTranslation) {
-            throw new DomainRuleViolation('Could not persist the category translation.');
+            throw new DomainRuleViolation('La catégorie n’a pas pu être enregistrée.');
         }
 
         ContentCache::flush();

@@ -28,6 +28,7 @@ final class CreateResource
             'authority' => $authority === '' ? null : $authority,
             'issued_on' => filled($issuedOn) ? $issuedOn : null,
             'relates_to_ct' => (bool) ($data['relates_to_ct'] ?? false),
+            'sort_order' => max(1, (int) ($data['sort_order'] ?? 1)),
             'publication_status' => PublicationStatus::Draft,
         ]);
 

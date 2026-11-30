@@ -6,6 +6,7 @@ namespace App\Filament\Resources\InspectionCentres\Pages;
 
 use App\Actions\Centres\ImportCentre;
 use App\Actions\Centres\TranslateCentre;
+use App\Actions\Media\AttachMedia;
 use App\Domain\Exceptions\DomainRuleViolation;
 use App\Enums\Locale;
 use App\Filament\Resources\InspectionCentres\InspectionCentreResource;
@@ -16,6 +17,7 @@ use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -62,6 +64,17 @@ final class CreateInspectionCentre extends CreateRecord
                     }
                 }
 
+                $photo = $data['photo'] ?? null;
+                $file = is_array($photo) ? (array_values($photo)[0] ?? null) : $photo;
+
+                if ($file instanceof UploadedFile) {
+                    (new AttachMedia)->handle($created, $user, $file, 'images', [
+                        'alt.fr' => (string) ($data['photo_alt_fr'] ?? ''),
+                        'alt.en' => (string) ($data['photo_alt_en'] ?? ''),
+                        'rights' => 'PROOFTAG-CATIS',
+                    ]);
+                }
+
                 return $created;
             });
         } catch (DomainRuleViolation $exception) {
@@ -88,6 +101,7 @@ final class CreateInspectionCentre extends CreateRecord
             'name',
             'address_line',
             'body',
+            'internal_notes',
             'meta_title',
             'meta_description',
             'canonical_path',

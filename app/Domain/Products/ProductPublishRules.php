@@ -11,9 +11,11 @@ final class ProductPublishRules
     /**
      * CT-VERIF must have an outbound URL before it may enter Published.
      */
-    public static function mayEnterPublished(ProductCode $code, ?string $externalUrl): bool
+    public static function mayEnterPublished(ProductCode|string $code, ?string $externalUrl): bool
     {
-        if (! $code->requiresExternalUrlBeforePublish()) {
+        $coreCode = $code instanceof ProductCode ? $code : ProductCode::tryFrom($code);
+
+        if ($coreCode === null || ! $coreCode->requiresExternalUrlBeforePublish()) {
             return true;
         }
 

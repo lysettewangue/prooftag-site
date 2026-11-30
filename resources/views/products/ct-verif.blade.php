@@ -3,13 +3,11 @@
     $page = $copy['ct_verif'];
     $locale = app()->getLocale();
     $indexUrl = route($locale.'.products.index');
-    $platformUrl = $product->external_url ?: 'https://mintctv.cm/';
-    $productImages = [
-        'CERTIDOCS_CT' => 'images/content/products/certidocs-ct-card.webp',
-        'CERTIDOCS_CT_REPORTING' => 'images/content/products/certidocs-reporting-card.webp',
-        'DOSER' => 'images/content/products/doser-card.webp',
-        'VIDEO_ENFORCEMENT' => 'images/content/products/video-enforcement-card.webp',
-    ];
+    $platformUrl = $product->external_url;
+    $heroImage = \App\Support\ProductVisual::imageFor($product);
+    $heroAlt = \App\Support\ProductVisual::altFor($product, $locale);
+    $heroLede = \App\Support\PublicEditorialCopy::summary($translation->summary) ?? $page['hero_lede'];
+    $platformLabel = filled($translation->external_label) ? $translation->external_label : $page['primary_action'];
     $productDescriptions = __('ui.products.catalog_descriptions');
 @endphp
 
@@ -40,7 +38,7 @@
                         {{ $page['hero_eyebrow'] }}
                     </p>
                     <h1 id="ct-verif-product-title">{{ $product->public_name }}</h1>
-                    <p class="ct-product-hero__lede">{{ $page['hero_lede'] }}</p>
+                    <p class="ct-product-hero__lede">{{ $heroLede }}</p>
 
                     <ul class="ct-product-hero__tags" aria-label="{{ $product->public_name }}">
                         @foreach ($page['hero_tags'] as $tag)
@@ -49,10 +47,12 @@
                     </ul>
 
                     <div class="ct-product-hero__actions">
-                        <a class="ct-product-button ct-product-button--primary" href="{{ $platformUrl }}" target="_blank" rel="noopener noreferrer">
-                            {{ $page['primary_action'] }}
-                            <x-public.icon name="external-link" :size="18" stroke-width="1.9" />
-                        </a>
+                        @if (filled($platformUrl))
+                            <a class="ct-product-button ct-product-button--primary" href="{{ $platformUrl }}" target="_blank" rel="noopener noreferrer">
+                                {{ $platformLabel }}
+                                <x-public.icon name="external-link" :size="18" stroke-width="1.9" />
+                            </a>
+                        @endif
                         <a class="ct-product-button ct-product-button--secondary" href="#ct-verif-process">
                             {{ $page['secondary_action'] }}
                         </a>
@@ -60,7 +60,7 @@
                 </div>
 
                 <figure class="ct-product-hero__visual public-reveal">
-                    <img src="{{ asset('images/content/products/ct-verif-card.webp') }}" alt="{{ $page['hero_alt'] }}" width="1536" height="1024" fetchpriority="high">
+                    <img src="{{ $heroImage }}" alt="{{ $heroAlt }}" width="1536" height="1024" fetchpriority="high">
                     <figcaption>
                         <span class="ct-product-hero__visual-icon" aria-hidden="true"><x-public.icon name="fingerprint" :size="22" stroke-width="1.9" /></span>
                         <span><strong>{{ $product->public_name }}</strong>{{ $copy['domains']['CT_VERIF'] }}</span>
@@ -93,8 +93,12 @@
             <div class="ct-product-overview__content public-reveal">
                 <p class="ct-product-section__eyebrow">{{ $page['overview_eyebrow'] }}</p>
                 <h2 id="ct-verif-overview-title">{{ $page['overview_title'] }}</h2>
-                <p>{{ $page['overview_body'] }}</p>
-                <p>{{ $page['overview_body_secondary'] }}</p>
+                @if (filled($body_html))
+                    <div class="ct-product-overview__editorial">{!! $body_html !!}</div>
+                @else
+                    <p>{{ $page['overview_body'] }}</p>
+                    <p>{{ $page['overview_body_secondary'] }}</p>
+                @endif
                 <ul class="ct-product-check-list">
                     @foreach ($page['overview_points'] as $point)
                         <li><span aria-hidden="true"><x-public.icon name="check" :size="16" stroke-width="2.2" /></span>{{ $point }}</li>
@@ -157,20 +161,24 @@
                 <ul class="ct-product-related__grid">
                     @foreach ($siblings as $index => $sibling)
                         @php
-                            $code = $sibling->code->value;
+                            $code = $sibling->codeValue();
                             $href = \App\Support\PublicPath::for($sibling, $locale);
-                            $description = $productDescriptions[$code]
-                                ?? \App\Support\PublicEditorialCopy::summary($sibling->translationFor($locale)?->summary);
-                            $image = isset($productImages[$code]) ? asset($productImages[$code]) : $sibling->getFirstMediaUrl('images');
+                            $description = \App\Support\PublicEditorialCopy::summary($sibling->translationFor($locale)?->summary)
+                                ?? $productDescriptions[$code];
+                            $image = \App\Support\ProductVisual::imageFor($sibling);
+                            $imageAlt = \App\Support\ProductVisual::altFor($sibling, $locale);
                         @endphp
                         <li class="public-reveal" style="--ct-delay: {{ $index * 70 }}ms">
                             <article class="ct-product-related__card">
                                 <a href="{{ $href }}" aria-label="{{ $sibling->public_name }}">
-                                    <div class="ct-product-related__media">
+                                    <div @class([
+                                        'ct-product-related__media',
+                                        'ct-product-related__media--contain' => $code === 'DOSER',
+                                    ])>
                                         @if ($image)
-                                            <img src="{{ $image }}" alt="" loading="lazy">
+                                            <img src="{{ $image }}" alt="{{ $imageAlt }}" loading="lazy">
                                         @else
-                                            <span aria-hidden="true"><x-public.icon name="layers-3" :size="30" stroke-width="1.8" /></span>
+                                            <span aria-hidden="true"><x-public.icon name="layers" :size="30" stroke-width="1.8" /></span>
                                         @endif
                                     </div>
                                     <div class="ct-product-related__body">

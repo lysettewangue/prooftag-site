@@ -147,7 +147,12 @@
                                 : null;
                             $number = str_pad((string) (($resources->firstItem() ?? 1) + $index), 2, '0', STR_PAD_LEFT);
                         @endphp
-                        <li class="public-scroll-reveal public-scroll-reveal-delay-{{ $index % 4 }}" data-public-reveal data-resource-row>
+                        <li
+                            id="ressource-{{ $translation?->slug }}"
+                            class="public-scroll-reveal public-scroll-reveal-delay-{{ $index % 4 }}"
+                            data-public-reveal
+                            data-resource-row
+                        >
                             <article class="resources-hub-card">
                                 <header class="resources-hub-card__topline">
                                     <span class="resources-hub-card__number">{{ $number }}</span>

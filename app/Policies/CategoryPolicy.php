@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Enums\StaffPermission;
 use App\Enums\StaffRole;
+use App\Enums\PublicationStatus;
 use App\Models\Category;
 use App\Models\User;
 use App\Support\StaffAccess;
@@ -36,12 +37,18 @@ final class CategoryPolicy
 
     public function delete(User $user, Category $category): bool
     {
-        return false;
+        return StaffAccess::isAdmin($user)
+            && in_array($category->publication_status, [PublicationStatus::Draft, PublicationStatus::Archived], true);
     }
 
     public function forceDelete(User $user, Category $category): bool
     {
-        return false;
+        return StaffAccess::isAdmin($user) && $category->trashed();
+    }
+
+    public function restore(User $user, Category $category): bool
+    {
+        return StaffAccess::isAdmin($user);
     }
 
     public function translate(User $user, Category $category): bool

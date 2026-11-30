@@ -6,9 +6,13 @@ namespace App\Filament\Resources\InspectionCentres\Pages;
 
 use App\Actions\Centres\ArchiveCentre;
 use App\Actions\Centres\MarkCentreTemporarilyUnavailable;
+use App\Actions\Centres\ReopenCentre;
 use App\Actions\Centres\TranslateCentre;
 use App\Actions\Centres\UpdateCentre;
 use App\Actions\Centres\VerifyCentre;
+use App\Actions\Media\AttachMedia;
+use App\Actions\Media\TranslateMedia;
+use App\Actions\Media\UpdateMedia;
 use App\Domain\Exceptions\DomainRuleViolation;
 use App\Enums\CentreVerificationStatus;
 use App\Enums\Locale;
@@ -16,12 +20,15 @@ use App\Filament\Resources\InspectionCentres\InspectionCentreResource;
 use App\Filament\Support\SavesViaDomainActions;
 use App\Models\InspectionCentre;
 use App\Models\User;
+use App\Support\CmsPublicUrl;
+use App\Support\ContentCache;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 
 final class EditInspectionCentre extends EditRecord
@@ -36,8 +43,14 @@ final class EditInspectionCentre extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('viewOnSite')
+                ->label('Voir dans l’annuaire')
+                ->icon(\Filament\Support\Icons\Heroicon::OutlinedArrowTopRightOnSquare)
+                ->color('gray')
+                ->url(fn (): ?string => CmsPublicUrl::forRecord($this->getRecord()), shouldOpenInNewTab: true)
+                ->visible(fn (): bool => CmsPublicUrl::forRecord($this->getRecord()) !== null),
             Action::make('verify')
-                ->label('Vérifier')
+                ->label('Vérifier et publier')
                 ->visible(fn (): bool => $this->canRunVerification('verify', CentreVerificationStatus::Active))
                 ->requiresConfirmation()
                 ->action(function (): void {
@@ -58,6 +71,13 @@ final class EditInspectionCentre extends EditRecord
                 ->action(function (): void {
                     $this->runVerification(fn (InspectionCentre $centre, User $actor): InspectionCentre => (new ArchiveCentre)->handle($centre, $actor));
                 }),
+            Action::make('reopen')
+                ->label('Remettre à vérifier')
+                ->visible(fn (): bool => $this->canRunVerification('reopen', CentreVerificationStatus::Unverified))
+                ->requiresConfirmation()
+                ->action(function (): void {
+                    $this->runVerification(fn (InspectionCentre $centre, User $actor): InspectionCentre => (new ReopenCentre)->handle($centre, $actor));
+                }),
         ];
     }
 
@@ -68,6 +88,17 @@ final class EditInspectionCentre extends EditRecord
     protected function mutateFormDataBeforeFill(array $data): array
     {
         $data = $this->hydrateTranslations($data);
+
+        $record = $this->getRecord();
+
+        if ($record instanceof InspectionCentre) {
+            $media = $record->getFirstMedia('images');
+
+            if ($media !== null) {
+                $data['photo_alt_fr'] = $media->altFr();
+                $data['photo_alt_en'] = $media->altEn();
+            }
+        }
 
         $verifiedAt = $data['last_verified_at'] ?? null;
 
@@ -88,6 +119,16 @@ final class EditInspectionCentre extends EditRecord
         }
 
         $actor = $this->actor();
+        $photo = $data['photo'] ?? null;
+        $altFr = is_string($data['photo_alt_fr'] ?? null) ? $data['photo_alt_fr'] : '';
+        $altEn = is_string($data['photo_alt_en'] ?? null) ? $data['photo_alt_en'] : '';
+        unset($data['photo'], $data['photo_alt_fr'], $data['photo_alt_en']);
+
+        $english = $data['translations'][Locale::English->value] ?? null;
+
+        if (is_array($english) && blank($english['name'] ?? null)) {
+            unset($data['translations'][Locale::English->value]);
+        }
 
         try {
             if ($actor->can('update', $record)) {
@@ -105,6 +146,32 @@ final class EditInspectionCentre extends EditRecord
 
                 if (is_array($row)) {
                     $this->performTranslate($record, $actor, $this->translationPayload(Locale::English->value, $row));
+                }
+            }
+
+            $file = is_array($photo) ? (array_values($photo)[0] ?? null) : $photo;
+
+            if ($file instanceof UploadedFile && $actor->can('update', $record)) {
+                $previousMedia = $record->getMedia('images');
+                $newMedia = (new AttachMedia)->handle($record, $actor, $file, 'images', [
+                    'alt.fr' => $altFr,
+                    'alt.en' => $altEn,
+                    'rights' => 'PROOFTAG-CATIS',
+                ]);
+                $previousMedia->reject(fn ($media): bool => $media->is($newMedia))->each->delete();
+                ContentCache::flush();
+            } else {
+                $media = $record->getFirstMedia('images');
+
+                if ($media !== null && $actor->can('update', $media) && $altFr !== $media->altFr()) {
+                    (new UpdateMedia)->handle($media, $actor, [
+                        'alt.fr' => $altFr,
+                        'rights' => $media->rights(),
+                    ]);
+                }
+
+                if ($media !== null && $actor->can('translate', $media) && $altEn !== $media->altEn()) {
+                    (new TranslateMedia)->handle($media, $actor, ['alt.en' => $altEn]);
                 }
             }
         } catch (DomainRuleViolation $exception) {
@@ -149,6 +216,7 @@ final class EditInspectionCentre extends EditRecord
             'name',
             'address_line',
             'body',
+            'internal_notes',
             'meta_title',
             'meta_description',
             'canonical_path',

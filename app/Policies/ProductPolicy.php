@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Enums\StaffPermission;
 use App\Enums\StaffRole;
+use App\Enums\PublicationStatus;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\StaffAccess;
@@ -26,7 +27,7 @@ final class ProductPolicy
 
     public function create(User $user): bool
     {
-        return false;
+        return StaffAccess::canUpdateTechnical($user);
     }
 
     public function update(User $user, Product $product): bool
@@ -36,7 +37,21 @@ final class ProductPolicy
 
     public function delete(User $user, Product $product): bool
     {
-        return false;
+        return StaffAccess::isAdmin($user)
+            && ! $product->isCoreProduct()
+            && in_array($product->publication_status, [PublicationStatus::Draft, PublicationStatus::Archived], true);
+    }
+
+    public function forceDelete(User $user, Product $product): bool
+    {
+        return StaffAccess::isAdmin($user)
+            && ! $product->isCoreProduct()
+            && $product->trashed();
+    }
+
+    public function restore(User $user, Product $product): bool
+    {
+        return StaffAccess::isAdmin($user) && ! $product->isCoreProduct();
     }
 
     public function translate(User $user, Product $product): bool

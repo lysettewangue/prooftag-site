@@ -6,6 +6,7 @@ namespace App\Filament\Resources\TeamMembers\Pages;
 
 use App\Actions\Corporate\CreateTeamMember as CreateTeamMemberAction;
 use App\Actions\Corporate\TranslateTeamMember;
+use App\Actions\Media\AttachMedia;
 use App\Domain\Exceptions\DomainRuleViolation;
 use App\Enums\Locale;
 use App\Filament\Resources\TeamMembers\TeamMemberResource;
@@ -16,6 +17,7 @@ use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -52,6 +54,17 @@ final class CreateTeamMember extends CreateRecord
                     if (is_array($english) && filled($english['title'] ?? null)) {
                         (new TranslateTeamMember)->handle($created, $user, $this->translationPayload(Locale::English->value, $english));
                     }
+                }
+
+                $photo = $data['photo'] ?? null;
+                $file = is_array($photo) ? (array_values($photo)[0] ?? null) : $photo;
+
+                if ($file instanceof UploadedFile) {
+                    (new AttachMedia)->handle($created, $user, $file, 'images', [
+                        'alt.fr' => (string) ($data['photo_alt_fr'] ?? ''),
+                        'alt.en' => (string) ($data['photo_alt_en'] ?? ''),
+                        'rights' => 'PROOFTAG-CATIS',
+                    ]);
                 }
 
                 return $created;

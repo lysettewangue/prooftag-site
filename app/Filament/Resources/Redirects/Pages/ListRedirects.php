@@ -12,13 +12,18 @@ final class ListRedirects extends ListRecords
 {
     protected static string $resource = RedirectResource::class;
 
+    public function getSubheading(): string
+    {
+        return 'Évitez les erreurs 404 en envoyant les anciennes adresses vers leurs nouvelles pages. Désactivez une règle lorsqu’elle ne doit plus être appliquée.';
+    }
+
     /**
      * @return array<int, CreateAction>
      */
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()->label('Nouvelle redirection')->icon('heroicon-o-plus'),
         ];
     }
 }

@@ -9,6 +9,87 @@
     $teamCopy = $copy['pages']['team'];
     $partnersCopy = $copy['pages']['partners'];
     $careersCopy = $copy['pages']['careers'];
+    $sectionPages = collect($section_pages ?? [])->put(PageCode::About->value, $page);
+    $teamPage = $sectionPages->get(PageCode::Team->value);
+    $teamBannerMedia = $teamPage?->getFirstMedia('images');
+    $teamBannerUrl = $teamBannerMedia?->getUrl();
+    $teamBannerAlt = $teamBannerMedia?->getCustomProperty("alt.{$locale}")
+        ?: ($locale === 'en' ? 'PROOFTAG-CATIS team' : 'Équipe PROOFTAG-CATIS');
+
+    if (! filled($teamBannerUrl) && is_file(public_path('images/content/about/team.jpg'))) {
+        $teamBannerUrl = asset('images/content/about/team.jpg');
+    }
+
+    $sectionTranslation = static fn (PageCode $section): mixed => $sectionPages
+        ->get($section->value)
+        ?->translationFor($locale);
+    $sectionBlocks = static function (PageCode $section) use ($sectionTranslation): \Illuminate\Support\Collection {
+        $translation = $sectionTranslation($section);
+
+        return collect(is_array($translation?->blocks) ? $translation->blocks : [])
+            ->filter(static fn (mixed $item): bool => is_array($item));
+    };
+    $sectionTitle = static function (PageCode $section, string $fallback) use ($sectionTranslation, $locale): string {
+        $title = $sectionTranslation($section)?->title;
+        $defaultTitle = $section->titles()[$locale];
+
+        return filled($title) && trim((string) $title) !== trim($defaultTitle)
+            ? (string) $title
+            : $fallback;
+    };
+    $sectionIntro = static function (PageCode $section, string $fallback, string $preferredType) use ($sectionBlocks): string {
+        $block = $sectionBlocks($section)->first(
+            static fn (array $item): bool => in_array(($item['type'] ?? null), [$preferredType, 'rich_text'], true),
+        );
+        $intro = is_array($block) ? ($block['intro'] ?? $block['content'] ?? null) : null;
+
+        return filled($intro) ? (string) $intro : $fallback;
+    };
+    $aboutTitle = $sectionTitle(PageCode::About, $copy['heading']);
+    $aboutLede = $sectionIntro(PageCode::About, $copy['lede'], 'rich_text');
+    $organisationTitle = $sectionTitle(PageCode::Organisation, $copy['expertise_block']['title']);
+    $historyTitle = $sectionTitle(PageCode::History, $copy['history_block']['title']);
+    $historyTimeline = $sectionBlocks(PageCode::History)->firstWhere('type', 'timeline');
+    $managedHistoryMilestones = collect(is_array($historyTimeline) ? ($historyTimeline['items'] ?? []) : [])
+        ->filter(static fn (mixed $item): bool => is_array($item) && filled($item['text'] ?? null))
+        ->values()
+        ->map(static function (array $item, int $index): array {
+            $icons = ['flag', 'settings', 'chart-column', 'rocket'];
+
+            return [
+                'icon' => $icons[$index % count($icons)],
+                'period' => (string) ($item['year'] ?? ''),
+                'text' => (string) $item['text'],
+            ];
+        });
+    $historyUsesManagedContent = $managedHistoryMilestones->count() === 4;
+    $historyBody = $historyUsesManagedContent
+        ? $sectionIntro(PageCode::History, $copy['history_block']['body'], 'rich_text')
+        : $copy['history_block']['body'];
+    $historyMilestones = $historyUsesManagedContent
+        ? $managedHistoryMilestones
+        : collect($copy['history_block']['milestones']);
+    $aboutStatistics = $sectionBlocks(PageCode::About)->firstWhere('type', 'statistics');
+    $statisticsItems = collect(is_array($aboutStatistics) ? ($aboutStatistics['items'] ?? []) : [])
+        ->filter(static fn (mixed $item): bool => is_array($item) && filled($item['label'] ?? null))
+        ->values()
+        ->map(static function (array $item, int $index): array {
+            $icons = ['car-front', 'building-2', 'badge-check', 'users'];
+
+            return [
+                ...$item,
+                'icon' => $item['icon'] ?? $icons[$index % count($icons)],
+            ];
+        });
+    if ($statisticsItems->isEmpty()) {
+        $statisticsItems = collect($copy['stats_block']['items']);
+    }
+    $teamTitle = $sectionTitle(PageCode::Team, $locale === 'en' ? 'Leadership team.' : 'L’équipe de direction.');
+    $teamLede = $sectionIntro(PageCode::Team, $teamCopy['lede'], 'team');
+    $partnersTitle = $sectionTitle(PageCode::Partners, $locale === 'en' ? 'Partners.' : 'Partenaires.');
+    $partnersLede = $sectionIntro(PageCode::Partners, $partnersCopy['lede'], 'partners');
+    $careersTitle = $sectionTitle(PageCode::Careers, $locale === 'en' ? 'Careers.' : 'Carrières.');
+    $careersLede = $sectionIntro(PageCode::Careers, $careersCopy['lede'], 'rich_text');
     $hubBlocks = collect($blocks)
         ->reject(static fn (array $block): bool => ($block['type'] ?? '') === 'call_to_action')
         ->values()
@@ -45,8 +126,8 @@
             </nav>
 
             <div class="about-hero__copy">
-                <h1 id="corporate-page-title" class="public-reveal">{{ $copy['heading'] }}</h1>
-                <p class="public-reveal public-reveal-delay-1">{{ $copy['lede'] }}</p>
+                <h1 id="corporate-page-title" class="public-reveal">{{ $aboutTitle }}</h1>
+                <p class="public-reveal public-reveal-delay-1">{{ $aboutLede }}</p>
             </div>
         </div>
     </section>
@@ -125,7 +206,7 @@
         <div class="about-expertise__inner">
             <div class="about-expertise__copy public-scroll-reveal" data-public-reveal>
                 <p class="about-expertise__eyebrow">{{ $copy['expertise_block']['eyebrow'] }}</p>
-                <h2 id="about-expertise-title">{{ $copy['expertise_block']['title'] }}</h2>
+                <h2 id="about-expertise-title">{{ $organisationTitle }}</h2>
 
                 <ul class="about-expertise__pillars" aria-label="{{ $copy['expertise_block']['eyebrow'] }}">
                     @foreach ($copy['expertise_block']['pillars'] as $index => $pillar)
@@ -155,12 +236,12 @@
     <section id="history" class="about-history scroll-mt-28" aria-labelledby="about-history-title">
         <div class="about-history__inner">
             <header class="about-history__intro public-scroll-reveal" data-public-reveal>
-                <h2 id="about-history-title">{{ $copy['history_block']['title'] }}</h2>
-                <p>{{ $copy['history_block']['body'] }}</p>
+                <h2 id="about-history-title">{{ $historyTitle }}</h2>
+                <p>{{ $historyBody }}</p>
             </header>
 
             <ol class="about-history__timeline" aria-label="{{ $copy['history_block']['timeline_label'] }}">
-                @foreach ($copy['history_block']['milestones'] as $index => $milestone)
+                @foreach ($historyMilestones as $index => $milestone)
                     <li class="about-history__milestone public-scroll-reveal public-scroll-reveal-delay-{{ min($index, 3) }}" data-public-reveal>
                         <span class="about-history__icon" aria-hidden="true">
                             <x-public.icon :name="$milestone['icon']" :size="32" stroke-width="1.85" />
@@ -185,7 +266,7 @@
             </header>
 
             <ul class="about-stats__grid">
-                @foreach ($copy['stats_block']['items'] as $index => $stat)
+                @foreach ($statisticsItems as $index => $stat)
                     <li class="about-stats__item public-scroll-reveal public-scroll-reveal-delay-{{ min($index, 3) }}" data-public-reveal>
                         <span class="about-stats__icon" aria-hidden="true">
                             <x-public.icon :name="$stat['icon']" :size="38" stroke-width="1.8" />
@@ -195,7 +276,7 @@
                                 @if (($stat['source'] ?? null) === 'active_centres')
                                     {{ number_format($active_centres_count, 0, ',', ' ') }}
                                 @else
-                                    {{ $stat['value'] }}
+                                    {{ $stat['value'] ?? '—' }}
                                 @endif
                             </strong>
                             <p>{{ $stat['label'] }}</p>
@@ -206,30 +287,28 @@
         </div>
     </section>
 
-    @if ($code !== PageCode::About)
-
     {{-- Équipe --}}
-    <section id="team" class="scroll-mt-28 border-b border-line bg-white py-14 medium:py-16 wide:py-20" aria-labelledby="about-team-title">
-        <div class="mx-auto max-w-site px-gutter-compact medium:px-gutter-medium">
-            <div data-public-reveal class="public-scroll-reveal max-w-3xl">
-                <p class="text-label font-bold tracking-label text-brand-cyan-500 uppercase">{{ $teamCopy['eyebrow'] }}</p>
-                <h2 id="about-team-title" class="mt-3 text-heading-2-compact font-bold tracking-heading text-ink medium:text-heading-2">
-                    {{ $locale === 'en' ? 'Leadership team.' : 'L’équipe de direction.' }}
+    <section id="team" class="about-catalog scroll-mt-28" aria-labelledby="about-team-title">
+        <div class="about-catalog__inner">
+            <div data-public-reveal class="about-catalog__intro public-scroll-reveal">
+                <p class="about-catalog__eyebrow">{{ $teamCopy['eyebrow'] }}</p>
+                <h2 id="about-team-title" class="about-catalog__title">
+                    {{ $teamTitle }}
                 </h2>
-                <p class="mt-4 text-body-lg-compact leading-relaxed text-muted medium:text-body-lg">{{ $teamCopy['lede'] }}</p>
+                <p class="about-catalog__lede">{{ $teamLede }}</p>
             </div>
 
             @if ($members->isEmpty())
-                <div class="mt-10 rounded-2xl border border-dashed border-line bg-surface-subtle px-6 py-8" data-about-team-empty>
-                    <h3 class="text-heading-3-compact font-bold text-ink">{{ $copy['team_empty_title'] }}</h3>
-                    <p class="mt-3 max-w-xl text-body text-muted">{{ $copy['team_empty_body'] }}</p>
+                <div class="about-catalog__empty" data-about-team-empty>
+                    <h3>{{ $copy['team_empty_title'] }}</h3>
+                    <p>{{ $copy['team_empty_body'] }}</p>
                 </div>
             @else
-                @if (is_file(public_path('images/content/about/team.jpg')))
-                    <div data-public-reveal class="public-scroll-reveal mt-10 overflow-hidden rounded-2xl border border-line shadow-soft">
+                @if (filled($teamBannerUrl))
+                    <div data-public-reveal class="about-team-banner public-scroll-reveal">
                         <img
-                            src="{{ asset('images/content/about/team.jpg') }}"
-                            alt="{{ $locale === 'en' ? 'PROOFTAG-CATIS team' : 'Équipe PROOFTAG-CATIS' }}"
+                            src="{{ $teamBannerUrl }}"
+                            alt="{{ $teamBannerAlt }}"
                             class="aspect-[21/9] w-full object-cover object-center medium:aspect-[2.4/1]"
                             width="1400"
                             height="580"
@@ -238,7 +317,7 @@
                     </div>
                 @endif
 
-                <ul class="mt-8 grid gap-5 medium:grid-cols-2 wide:grid-cols-4" data-about-team>
+                <ul class="about-team-grid" data-about-team data-count="{{ $members->count() }}">
                     @foreach ($members as $index => $member)
                         @php
                             $translation = $member->translationFor($locale);
@@ -250,8 +329,8 @@
                             );
                         @endphp
                         <li data-public-reveal class="public-scroll-reveal public-scroll-reveal-delay-{{ min($index + 1, 3) }}">
-                            <article class="public-lift-card flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface-subtle">
-                                <div class="aspect-[4/5] bg-brand-azure-700/10">
+                            <article class="about-person-card public-lift-card">
+                                <div class="about-person-card__media">
                                     @if (filled($photo))
                                         <img
                                             src="{{ $photo }}"
@@ -260,20 +339,20 @@
                                             loading="lazy"
                                         >
                                     @else
-                                        <div class="flex h-full items-center justify-center">
-                                            <span class="flex size-20 items-center justify-center rounded-full bg-brand-azure-700 text-2xl font-bold text-white">
+                                        <div class="about-person-card__initials-wrap">
+                                            <span class="about-person-card__initials">
                                                 {{ $initials }}
                                             </span>
                                         </div>
                                     @endif
                                 </div>
-                                <div class="flex grow flex-col p-5">
-                                    <h3 class="text-heading-3-compact font-bold text-ink">{{ $member->full_name }}</h3>
+                                <div class="about-person-card__body">
+                                    <h3>{{ $member->full_name }}</h3>
                                     @if (filled($translation?->title))
-                                        <p class="mt-2 text-sm font-semibold text-brand-azure-700">{{ $translation->title }}</p>
+                                        <p class="about-person-card__role">{{ $translation->title }}</p>
                                     @endif
                                     @if (filled($translation?->bio))
-                                        <p class="mt-3 text-sm leading-relaxed text-muted">{{ $translation->bio }}</p>
+                                        <p class="about-person-card__bio">{{ $translation->bio }}</p>
                                     @endif
                                 </div>
                             </article>
@@ -285,23 +364,23 @@
     </section>
 
     {{-- Partenaires --}}
-    <section id="partners" class="scroll-mt-28 border-b border-line bg-white py-14 medium:py-16 wide:py-20" aria-labelledby="about-partners-title">
-        <div class="mx-auto max-w-site px-gutter-compact medium:px-gutter-medium">
-            <div data-public-reveal class="public-scroll-reveal max-w-3xl">
-                <p class="text-label font-bold tracking-label text-brand-cyan-500 uppercase">{{ $partnersCopy['eyebrow'] }}</p>
-                <h2 id="about-partners-title" class="mt-3 text-heading-2-compact font-bold tracking-heading text-ink medium:text-heading-2">
-                    {{ $locale === 'en' ? 'Partners.' : 'Partenaires.' }}
+    <section id="partners" class="about-catalog about-catalog--tinted scroll-mt-28" aria-labelledby="about-partners-title">
+        <div class="about-catalog__inner">
+            <div data-public-reveal class="about-catalog__intro public-scroll-reveal">
+                <p class="about-catalog__eyebrow">{{ $partnersCopy['eyebrow'] }}</p>
+                <h2 id="about-partners-title" class="about-catalog__title">
+                    {{ $partnersTitle }}
                 </h2>
-                <p class="mt-4 text-body-lg-compact leading-relaxed text-muted medium:text-body-lg">{{ $partnersCopy['lede'] }}</p>
+                <p class="about-catalog__lede">{{ $partnersLede }}</p>
             </div>
 
             @if ($partners->isEmpty())
-                <div class="mt-10 rounded-2xl border border-dashed border-line bg-white px-6 py-8" data-about-partners-empty>
-                    <h3 class="text-heading-3-compact font-bold text-ink">{{ $copy['partners_empty_title'] }}</h3>
-                    <p class="mt-3 max-w-xl text-body text-muted">{{ $copy['partners_empty_body'] }}</p>
+                <div class="about-catalog__empty" data-about-partners-empty>
+                    <h3>{{ $copy['partners_empty_title'] }}</h3>
+                    <p>{{ $copy['partners_empty_body'] }}</p>
                 </div>
             @else
-                <ul class="mt-10 divide-y divide-line border-y border-line" data-about-partners>
+                <ul class="about-partner-list" data-about-partners data-count="{{ $partners->count() }}">
                     @foreach ($partners as $index => $partner)
                         @php
                             $translation = $partner->translationFor($locale);
@@ -309,8 +388,8 @@
                             $href = filled($partner->url) ? $partner->url : null;
                         @endphp
                         <li data-public-reveal class="public-scroll-reveal public-scroll-reveal-delay-{{ min($index + 1, 3) }}">
-                            <article class="grid gap-6 py-8 medium:grid-cols-[11.5rem_minmax(0,1fr)] medium:items-center medium:gap-10 wide:grid-cols-[13rem_minmax(0,1fr)] wide:gap-12">
-                                <div class="relative aspect-square w-full max-w-52 overflow-hidden rounded-xl border border-line bg-white medium:max-w-none">
+                            <article class="about-partner-card public-lift-card">
+                                <div class="about-partner-card__logo">
                                     @if (filled($logo))
                                         <img
                                             src="{{ $logo }}"
@@ -324,16 +403,16 @@
                                         </span>
                                     @endif
                                 </div>
-                                <div class="min-w-0">
-                                    <h3 class="text-heading-3-compact font-bold text-ink">
-                                        @if ($href)
-                                            <a href="{{ $href }}" class="hover:text-brand-royal hover:underline" rel="noopener noreferrer" target="_blank">{{ $partner->name }}</a>
-                                        @else
-                                            {{ $partner->name }}
-                                        @endif
-                                    </h3>
+                                <div class="about-partner-card__body">
+                                    <h3>{{ $partner->name }}</h3>
                                     @if (filled($translation?->blurb))
-                                        <p class="mt-3 max-w-2xl text-body leading-relaxed text-muted">{{ $translation->blurb }}</p>
+                                        <p>{{ $translation->blurb }}</p>
+                                    @endif
+                                    @if ($href)
+                                        <a href="{{ $href }}" class="about-partner-card__link" rel="noopener noreferrer" target="_blank">
+                                            {{ $locale === 'en' ? 'Visit partner website' : 'Visiter le site du partenaire' }}
+                                            <x-public.icon name="external-link" :size="16" stroke-width="1.8" />
+                                        </a>
                                     @endif
                                 </div>
                             </article>
@@ -345,65 +424,96 @@
     </section>
 
     {{-- Carrières --}}
-    <section id="careers" class="scroll-mt-28 border-b border-line bg-white py-14 medium:py-16 wide:py-20" aria-labelledby="about-careers-title">
-        <div class="mx-auto max-w-site px-gutter-compact medium:px-gutter-medium">
-            <div data-public-reveal class="public-scroll-reveal max-w-3xl">
-                <p class="text-label font-bold tracking-label text-brand-cyan-500 uppercase">{{ $careersCopy['eyebrow'] }}</p>
-                <h2 id="about-careers-title" class="mt-3 text-heading-2-compact font-bold tracking-heading text-ink medium:text-heading-2">
-                    {{ $locale === 'en' ? 'Careers.' : 'Carrières.' }}
+    <section id="careers" class="about-catalog scroll-mt-28" aria-labelledby="about-careers-title">
+        <div class="about-catalog__inner">
+            <div data-public-reveal class="about-catalog__intro public-scroll-reveal">
+                <p class="about-catalog__eyebrow">{{ $careersCopy['eyebrow'] }}</p>
+                <h2 id="about-careers-title" class="about-catalog__title">
+                    {{ $careersTitle }}
                 </h2>
-                <p class="mt-4 text-body-lg-compact leading-relaxed text-muted medium:text-body-lg">{{ $careersCopy['lede'] }}</p>
+                <p class="about-catalog__lede">{{ $careersLede }}</p>
             </div>
 
-            <ul class="mt-10 grid gap-4 medium:grid-cols-3">
+            <ul class="about-career-pillars">
                 @foreach ($careersCopy['pillars'] as $pillar)
-                    <li data-public-reveal class="public-scroll-reveal public-lift-card rounded-2xl border border-line bg-surface-subtle p-6">
-                        <span class="public-icon-well size-11 rounded-xl">
+                    <li data-public-reveal class="about-career-pillar public-scroll-reveal public-lift-card">
+                        <span class="about-career-pillar__icon">
                             <x-public.icon :name="$pillar['icon']" :size="20" stroke-width="1.75" />
                         </span>
-                        <h3 class="mt-5 text-heading-3-compact font-bold text-ink">{{ $pillar['title'] }}</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-muted">{{ $pillar['body'] }}</p>
+                        <h3>{{ $pillar['title'] }}</h3>
+                        <p>{{ $pillar['body'] }}</p>
                     </li>
                 @endforeach
             </ul>
 
             @if ($careers->isEmpty())
-                <div class="mt-8 rounded-2xl border border-dashed border-line bg-surface-subtle px-6 py-8" data-careers-empty>
-                    <h3 class="text-heading-3-compact font-bold text-ink">{{ $copy['careers_empty_title'] }}</h3>
-                    <p class="mt-3 max-w-xl text-body text-muted">{{ $copy['careers_empty_body'] }}</p>
+                <div class="about-catalog__empty" data-careers-empty>
+                    <h3>{{ $copy['careers_empty_title'] }}</h3>
+                    <p>{{ $copy['careers_empty_body'] }}</p>
                 </div>
             @else
-                <ul class="mt-8 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-subtle" data-careers-list>
-                    @foreach ($careers as $career)
+                <ul class="about-career-list" data-careers-list data-count="{{ $careers->count() }}">
+                    @foreach ($careers as $index => $career)
                         @php
                             $translation = $career->translationFor($locale);
                             $careerTitle = $translation?->title ?: $careerCopy['fallback_title'];
                             $href = \App\Support\PublicPath::for($career, $locale);
                             $kindLabel = $careerCopy['kinds'][$career->kind->value] ?? $career->kind->value;
                             $closed = $career->isClosed();
+                            $body = \App\Support\BodyContent::toForm($translation?->body);
+                            $summary = filled($body)
+                                ? \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags((string) $body)) ?? ''), 190)
+                                : null;
                         @endphp
-                        <li class="px-5 py-5 medium:px-6" data-career-row>
-                            @if ($href)
-                                <a href="{{ $href }}" class="text-heading-3-compact font-bold text-ink hover:text-brand-azure-700">
-                                    {{ $careerTitle }}
-                                </a>
-                            @else
-                                <span class="text-heading-3-compact font-bold text-ink">{{ $careerTitle }}</span>
-                            @endif
-                            <p class="mt-2 text-sm font-semibold text-muted">
-                                {{ $kindLabel }}
-                                @if ($closed)
-                                    · {{ $careerCopy['closed'] }}
-                                @elseif ($career->closes_at)
-                                    · {{ $careerCopy['closes_on'] }} {{ $career->closes_at->translatedFormat('d F Y') }}
-                                @endif
-                            </p>
+                        <li data-career-row data-public-reveal class="public-scroll-reveal public-scroll-reveal-delay-{{ min($index, 3) }}">
+                            <article class="about-career-card public-lift-card">
+                                <div class="about-career-card__icon" aria-hidden="true">
+                                    <x-public.icon :name="$career->kind->value === 'internship' ? 'users' : 'clipboard-check'" :size="26" stroke-width="1.75" />
+                                </div>
+                                <div class="about-career-card__content">
+                                    <div class="about-career-card__badges">
+                                        <span class="about-career-card__kind">{{ $kindLabel }}</span>
+                                        <span class="about-career-card__status {{ $closed ? 'is-closed' : 'is-open' }}">
+                                            {{ $closed ? $careerCopy['closed'] : ($locale === 'en' ? 'Open' : 'Ouverte') }}
+                                        </span>
+                                    </div>
+                                    <h3>
+                                        @if ($href)
+                                            <a href="{{ $href }}">{{ $careerTitle }}</a>
+                                        @else
+                                            {{ $careerTitle }}
+                                        @endif
+                                    </h3>
+                                    @if (filled($summary))
+                                        <p class="about-career-card__summary">{{ $summary }}</p>
+                                    @endif
+                                    <div class="about-career-card__footer">
+                                        <p class="about-career-card__date">
+                                            <x-public.icon name="calendar-days" :size="17" stroke-width="1.8" />
+                                            @if ($closed)
+                                                {{ $careerCopy['closed'] }}
+                                            @elseif ($career->closes_at)
+                                                {{ $careerCopy['closes_on'] }} {{ $career->closes_at->translatedFormat('d F Y') }}
+                                            @else
+                                                {{ $locale === 'en' ? 'Applications open' : 'Candidatures ouvertes' }}
+                                            @endif
+                                        </p>
+                                        @if ($href)
+                                            <a href="{{ $href }}" class="about-career-card__link">
+                                                {{ $locale === 'en' ? 'View opening' : 'Voir l’offre' }}
+                                            </a>
+                                        @endif
+                                    </div>
+                                </div>
+                            </article>
                         </li>
                     @endforeach
                 </ul>
             @endif
         </div>
     </section>
+
+    @if ($code !== PageCode::About)
 
     {{-- Engagement --}}
     <section class="border-b border-line bg-white py-14 medium:py-16 wide:py-20" aria-labelledby="about-story-title">

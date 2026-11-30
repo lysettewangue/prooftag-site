@@ -345,6 +345,43 @@
         color: var(--contact-blue);
     }
 
+    .contact-hub-socials {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-top: 0.65rem;
+    }
+
+    .contact-hub-detail-card .contact-hub-social-link {
+        display: inline-flex;
+        width: auto;
+        min-height: 2.15rem;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 0;
+        padding: 0.42rem 0.65rem;
+        border: 1px solid rgb(7 104 232 / 0.2);
+        border-radius: 999px;
+        color: #075bbd;
+        background: #fff;
+        box-shadow: 0 5px 12px rgb(6 60 126 / 0.06);
+        font-size: 0.72rem;
+        font-weight: 850;
+        line-height: 1;
+        transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .contact-hub-detail-card .contact-hub-social-link:hover {
+        border-color: var(--contact-blue);
+        color: #fff;
+        background: var(--contact-blue);
+        transform: translateY(-2px);
+    }
+
+    .contact-hub-social-link svg {
+        flex: 0 0 auto;
+    }
+
     .contact-hub-location {
         min-width: 0;
     }
@@ -1006,6 +1043,8 @@
     .home-news .home-section__heading > a { margin-top: 0.55rem; font-size: 0.95rem; transition: gap 220ms ease, color 220ms ease; }
     .home-news .home-section__heading > a:hover { gap: 0.8rem; color: #064fc0; }
     .home-news__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.9rem, 1.05vw, 1.15rem); }
+    .home-news__grid--1 { max-width: 42rem; grid-template-columns: minmax(0, 1fr); margin-inline: auto; }
+    .home-news__grid--2 { max-width: 80rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: auto; }
     .home-news-card { display: flex; height: 100%; overflow: hidden; flex-direction: column; border: 1px solid #d1e0ee; border-radius: 1rem; background: #fff; box-shadow: 0 9px 24px rgb(9 57 105 / 0.085); transition: border-color 240ms ease, box-shadow 240ms ease, transform 240ms ease; }
     .home-news-card:hover { border-color: #b5d1ec; box-shadow: 0 16px 34px rgb(9 57 105 / 0.14); transform: translateY(-0.28rem); }
     .home-news-card__media { position: relative; display: flex; aspect-ratio: 2.42; align-items: center; justify-content: center; overflow: hidden; background: #eaf5ff; color: #075fe4; }
@@ -1017,6 +1056,7 @@
     .home-news-card h3 { color: #071638; font-size: clamp(1.02rem, 0.98vw, 1.2rem); font-weight: 800; line-height: 1.22; }
     .home-news-card h3 a { transition: color 180ms ease; }
     .home-news-card h3 a:hover { color: #075fe4; }
+    .home-news-card__summary { display: -webkit-box; overflow: hidden; margin-top: 0.55rem; color: #425773; font-size: clamp(0.82rem, 0.74vw, 0.92rem); line-height: 1.48; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     .home-news-card__footer { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: auto; padding-top: 0.8rem; }
     .home-news-card__footer p { display: inline-flex; align-items: center; gap: 0.4rem; color: #60718a; font-size: clamp(0.76rem, 0.7vw, 0.86rem); font-weight: 650; white-space: nowrap; }
     .home-news-card__footer p svg { color: #075fe4; }
@@ -2512,12 +2552,15 @@
 
     .products-catalog__grid {
         display: grid;
+        align-items: stretch;
         margin-top: clamp(1.75rem, 2.2vw, 2.5rem);
         grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-auto-rows: 1fr;
         gap: clamp(1.15rem, 1.5vw, 1.75rem);
     }
 
     .products-catalog__grid > li {
+        display: flex;
         min-width: 0;
         grid-column: span 2;
         animation-delay: var(--product-card-delay, 0ms);
@@ -2539,6 +2582,7 @@
         background: linear-gradient(145deg, #ffffff 0%, #f8fbff 100%);
         box-shadow: 0 12px 30px rgb(14 66 113 / 0.1);
         transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, box-shadow 300ms ease;
+        width: 100%;
     }
 
     .products-solution-card:hover {
@@ -2570,9 +2614,22 @@
         transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), filter 300ms ease;
     }
 
+    .products-solution-card__media--contain {
+        background: linear-gradient(145deg, #eef7ff 0%, #dceefe 100%);
+    }
+
+    .products-solution-card__media--contain img {
+        object-fit: contain;
+        padding: clamp(0.85rem, 1.2vw, 1.25rem);
+    }
+
     .products-solution-card:hover .products-solution-card__media img {
         filter: saturate(1.04) contrast(1.02);
         transform: scale(1.035);
+    }
+
+    .products-solution-card:hover .products-solution-card__media--contain img {
+        transform: scale(1.015);
     }
 
     .products-solution-card__fallback {
@@ -2619,8 +2676,8 @@
         width: fit-content;
         align-items: center;
         gap: 0.55rem;
-        margin-top: 1.15rem;
-        padding-top: 0;
+        margin-top: auto;
+        padding-top: 1.15rem;
         color: #075fe4;
         font-size: clamp(0.9rem, 0.82vw, 0.98rem);
         font-weight: 820;
@@ -2630,6 +2687,27 @@
     .products-solution-card:hover .products-solution-card__link {
         gap: 0.82rem;
         color: #064fc0;
+    }
+
+    .equipment-card__status {
+        position: absolute;
+        z-index: 2;
+        top: 1rem;
+        left: 1rem;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid rgb(255 255 255 / 0.72);
+        border-radius: 999px;
+        background: rgb(5 48 98 / 0.88);
+        padding: 0.42rem 0.72rem;
+        color: #ffffff;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.035em;
+        line-height: 1;
+        text-transform: uppercase;
+        box-shadow: 0 0.4rem 1.2rem rgb(3 31 67 / 0.18);
+        backdrop-filter: blur(0.45rem);
     }
 
     .products-extended {
@@ -3336,6 +3414,15 @@
         transition: transform 700ms cubic-bezier(0.2, 0.75, 0.2, 1);
     }
 
+    .ct-product-hero__visual--contain {
+        background: linear-gradient(145deg, #eef7ff 0%, #dceefe 100%);
+    }
+
+    .ct-product-hero__visual--contain > img {
+        object-fit: contain;
+        padding: clamp(0.75rem, 1.1vw, 1.15rem);
+    }
+
     .ct-product-hero__visual:hover > img {
         transform: scale(1.025);
     }
@@ -3447,6 +3534,80 @@
         padding: clamp(4rem, 6vw, 6.75rem) 0;
     }
 
+    .ct-product-generic-resources {
+        border-top: 1px solid #dce9f5;
+        background: #ffffff;
+        padding: clamp(2.5rem, 3.2vw, 3.75rem) 0;
+    }
+
+    .ct-product-generic-resources__grid {
+        display: grid;
+        gap: 1rem;
+        margin-top: clamp(1.5rem, 2vw, 2.2rem);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ct-product-generic-resources__grid a {
+        display: flex;
+        height: 100%;
+        align-items: flex-start;
+        gap: 0.85rem;
+        border: 1px solid #d6e5f3;
+        border-radius: 1rem;
+        background: #f8fbff;
+        padding: 1.15rem;
+        transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+    }
+
+    .ct-product-generic-resources__grid a:hover {
+        border-color: #9cc9f5;
+        box-shadow: 0 1rem 2.4rem rgb(22 67 117 / 0.1);
+        transform: translateY(-0.2rem);
+    }
+
+    .ct-product-generic-resources__grid a > span:first-child {
+        display: inline-flex;
+        width: 2.65rem;
+        height: 2.65rem;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.75rem;
+        background: #e8f4ff;
+        color: #0767ed;
+    }
+
+    .ct-product-generic-resources__grid strong,
+    .ct-product-generic-resources__grid small {
+        display: block;
+    }
+
+    .ct-product-generic-resources__grid strong {
+        color: #07173a;
+        font-size: 0.98rem;
+        font-weight: 820;
+        line-height: 1.25;
+    }
+
+    .ct-product-generic-resources__grid small {
+        margin-top: 0.4rem;
+        color: #506079;
+        font-size: 0.83rem;
+        line-height: 1.45;
+    }
+
+    @media (width < 72rem) {
+        .ct-product-generic-resources__grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (width < 48rem) {
+        .ct-product-generic-resources__grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
     .ct-product-overview {
         padding-top: clamp(2.15rem, 2.7vw, 3.1rem);
         padding-bottom: clamp(1.8rem, 2.2vw, 2.45rem);
@@ -3553,6 +3714,40 @@
         color: #43546c;
         font-size: clamp(0.95rem, 0.9vw, 1.05rem);
         line-height: 1.65;
+    }
+
+    .ct-product-overview__editorial {
+        display: grid;
+        gap: 0.85rem;
+        margin-top: 1rem;
+        color: #43546c;
+        font-size: clamp(0.95rem, 0.9vw, 1.05rem);
+        line-height: 1.65;
+    }
+
+    .ct-product-overview__editorial h2,
+    .ct-product-overview__editorial h3 {
+        margin-top: 0.4rem;
+        color: #07173a;
+        font-size: clamp(1.15rem, 1.25vw, 1.45rem);
+        font-weight: 850;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+    }
+
+    .ct-product-overview__editorial ul,
+    .ct-product-overview__editorial ol {
+        display: grid;
+        gap: 0.45rem;
+        padding-left: 1.25rem;
+    }
+
+    .ct-product-overview__editorial ul {
+        list-style: disc;
+    }
+
+    .ct-product-overview__editorial ol {
+        list-style: decimal;
     }
 
     .ct-product-check-list {
@@ -4095,8 +4290,21 @@
         transition: transform 450ms ease;
     }
 
+    .ct-product-related__media--contain {
+        background: linear-gradient(145deg, #eef7ff 0%, #dceefe 100%);
+    }
+
+    .ct-product-related__media--contain img {
+        object-fit: contain;
+        padding: 0.8rem;
+    }
+
     .ct-product-related__card > a:hover .ct-product-related__media img {
         transform: scale(1.035);
+    }
+
+    .ct-product-related__card > a:hover .ct-product-related__media--contain img {
+        transform: scale(1.015);
     }
 
     .ct-product-related__media > span {
@@ -5205,6 +5413,7 @@
             margin: 0.55rem 0 0;
             font-size: 0.94rem;
         }
+
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -5406,6 +5615,966 @@
 
         .about-stats__item:hover .about-stats__icon {
             transform: none;
+        }
+    }
+
+    .about-catalog {
+        border-bottom: 1px solid #dce8f3;
+        background: #fff;
+        padding-block: clamp(2.5rem, 3.4vw, 4rem);
+    }
+
+    .about-catalog--tinted {
+        background: linear-gradient(180deg, #fbfdff 0%, #f4f9ff 100%);
+    }
+
+    .about-catalog__inner {
+        width: 100%;
+        max-width: 112rem;
+        margin-inline: auto;
+        padding-inline: clamp(1.5rem, 3.1vw, 3.75rem);
+    }
+
+    .about-catalog__intro {
+        max-width: 49rem;
+    }
+
+    .about-catalog__eyebrow {
+        color: #086be6;
+        font-size: clamp(0.78rem, 0.78vw, 0.9rem);
+        font-weight: 850;
+        letter-spacing: 0.055em;
+        line-height: 1.2;
+        text-transform: uppercase;
+    }
+
+    .about-catalog__title {
+        color: #061538;
+        font-size: clamp(2rem, 2.45vw, 2.85rem);
+        font-weight: 880;
+        letter-spacing: -0.045em;
+        line-height: 1.05;
+    }
+
+    .about-catalog__title::after {
+        display: block;
+        width: clamp(3.75rem, 4.5vw, 5rem);
+        height: 0.22rem;
+        margin-top: 0.7rem;
+        border-radius: 999px;
+        background: #0871ee;
+        content: '';
+    }
+
+    .about-catalog__lede {
+        max-width: 46rem;
+        margin-top: 1rem;
+        color: #253751;
+        font-size: clamp(0.98rem, 0.95vw, 1.08rem);
+        line-height: 1.5;
+    }
+
+    .about-catalog__empty {
+        margin-top: clamp(1.5rem, 2vw, 2rem);
+        border: 1px dashed #b9d4eb;
+        border-radius: 1rem;
+        background: rgb(244 249 255 / 0.82);
+        padding: 1.25rem 1.4rem;
+    }
+
+    .about-catalog__empty h3 {
+        color: #061538;
+        font-size: 1.08rem;
+        font-weight: 800;
+    }
+
+    .about-catalog__empty p {
+        max-width: 42rem;
+        margin-top: 0.35rem;
+        color: #44566f;
+        font-size: 0.94rem;
+        line-height: 1.5;
+    }
+
+    .about-team-banner {
+        height: clamp(15rem, 23vw, 21rem);
+        margin-top: 2rem;
+        overflow: hidden;
+        border: 1px solid #d2e1ef;
+        border-radius: 1rem;
+        box-shadow: 0 14px 34px rgb(9 58 108 / 0.12);
+    }
+
+    .about-team-banner img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    .about-team-grid {
+        display: grid;
+        margin-top: 2rem;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(1rem, 1.5vw, 1.5rem);
+    }
+
+    .about-person-card {
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid #d8e6f2;
+        border-radius: 1rem;
+        background: #fff;
+        box-shadow: 0 12px 28px rgb(19 74 123 / 0.08);
+    }
+
+    .about-person-card__media {
+        aspect-ratio: 4 / 4.25;
+        overflow: hidden;
+        background: linear-gradient(145deg, #eff8ff, #dcefff);
+    }
+
+    .about-person-card__initials-wrap {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .about-person-card__body {
+        padding: 1.25rem;
+    }
+
+    .about-person-card__body h3 {
+        color: #061538;
+        font-size: 1.08rem;
+        font-weight: 820;
+        line-height: 1.2;
+    }
+
+    .about-person-card__role {
+        margin-top: 0.45rem;
+        color: #0767ed;
+        font-size: 0.85rem;
+        font-weight: 760;
+    }
+
+    .about-person-card__bio {
+        margin-top: 0.75rem;
+        color: #44566f;
+        font-size: 0.88rem;
+        line-height: 1.5;
+    }
+
+    .about-partner-list {
+        display: grid;
+        margin-top: 2rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(1rem, 1.5vw, 1.5rem);
+    }
+
+    .about-partner-card {
+        display: grid;
+        height: 100%;
+        grid-template-columns: 6rem minmax(0, 1fr);
+        align-items: center;
+        gap: 1.15rem;
+        border: 1px solid #d8e6f2;
+        border-radius: 1rem;
+        background: #fff;
+        padding: 1.15rem;
+        box-shadow: 0 12px 28px rgb(19 74 123 / 0.07);
+    }
+
+    .about-partner-card__logo {
+        position: relative;
+        aspect-ratio: 1;
+        overflow: hidden;
+        border: 1px solid #e0eaf4;
+        border-radius: 0.8rem;
+        background: #fff;
+    }
+
+    .about-partner-card__body {
+        min-width: 0;
+    }
+
+    .about-partner-card__body h3 {
+        color: #061538;
+        font-size: 1.02rem;
+        font-weight: 820;
+        line-height: 1.25;
+    }
+
+    .about-partner-card__body h3 a:hover {
+        color: #075fe4;
+    }
+
+    .about-partner-card__body p {
+        margin-top: 0.45rem;
+        color: #44566f;
+        font-size: 0.86rem;
+        line-height: 1.45;
+    }
+
+    .about-career-pillars {
+        display: grid;
+        margin-top: 2rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(1rem, 1.5vw, 1.5rem);
+    }
+
+    .about-career-pillar {
+        border: 1px solid #d8e9f8;
+        border-radius: 1rem;
+        background: linear-gradient(135deg, #f4f9ff 0%, #e8f4ff 100%);
+        padding: 1.4rem;
+        box-shadow: 0 12px 28px rgb(19 74 123 / 0.07);
+    }
+
+    .about-career-pillar__icon {
+        display: inline-flex;
+        width: 2.8rem;
+        height: 2.8rem;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.75rem;
+        background: #fff;
+        color: #0871ee;
+    }
+
+    .about-career-pillar h3 {
+        margin-top: 0.85rem;
+        color: #061538;
+        font-size: 1.02rem;
+        font-weight: 820;
+    }
+
+    .about-career-pillar p {
+        margin-top: 0.4rem;
+        color: #44566f;
+        font-size: 0.88rem;
+        line-height: 1.48;
+    }
+
+    .about-career-list {
+        margin-top: 1.5rem;
+        overflow: hidden;
+        border: 1px solid #d8e6f2;
+        border-radius: 1rem;
+        background: #fff;
+    }
+
+    .about-career-list li {
+        padding: 1.15rem 1.3rem;
+    }
+
+    .about-career-list li + li {
+        border-top: 1px solid #dce8f3;
+    }
+
+    .about-career-list a,
+    .about-career-list span {
+        color: #061538;
+        font-size: 1rem;
+        font-weight: 820;
+    }
+
+    .about-career-list a:hover {
+        color: #075fe4;
+    }
+
+    .about-career-list p {
+        margin-top: 0.35rem;
+        color: #55646d;
+        font-size: 0.84rem;
+        font-weight: 650;
+    }
+
+    @media (width < 64.0625rem) {
+        .about-team-grid,
+        .about-partner-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (width < 48rem) {
+        .about-career-pillars {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (width < 40.0625rem) {
+        .about-catalog {
+            padding-block: 2rem;
+        }
+
+        .about-catalog__inner {
+            padding-inline: 1rem;
+        }
+
+        .about-team-grid,
+        .about-partner-list {
+            grid-template-columns: 1fr;
+        }
+
+        .about-partner-card {
+            grid-template-columns: 4.8rem minmax(0, 1fr);
+        }
+    }
+
+    /* Professional presentation for dynamic About content. */
+    .about-catalog {
+        padding-block: clamp(3.5rem, 5vw, 5.75rem);
+    }
+
+    .about-catalog__inner {
+        max-width: 112rem;
+        padding-inline: clamp(1.5rem, 3.1vw, 3.75rem);
+    }
+
+    .about-catalog__intro {
+        display: grid;
+        max-width: none;
+        grid-template-columns: minmax(18rem, 0.8fr) minmax(24rem, 1.2fr);
+        grid-template-rows: auto 1fr;
+        align-items: end;
+        column-gap: clamp(3rem, 7vw, 7rem);
+    }
+
+    .about-catalog__eyebrow {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .about-catalog__title {
+        grid-column: 1;
+        grid-row: 2;
+        margin-top: 0.35rem;
+    }
+
+    .about-catalog__lede {
+        max-width: 43rem;
+        margin-top: 0;
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: end;
+        padding-bottom: 0.15rem;
+        font-size: clamp(1rem, 1.05vw, 1.12rem);
+        line-height: 1.65;
+    }
+
+    .about-team-banner {
+        height: clamp(18rem, 27vw, 25rem);
+        margin-top: clamp(2rem, 3vw, 3rem);
+        border-radius: 1.35rem;
+        box-shadow: 0 22px 55px rgb(9 58 108 / 0.14);
+    }
+
+    .about-team-grid {
+        margin-top: clamp(1.5rem, 2.5vw, 2.5rem);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(1.1rem, 1.8vw, 1.75rem);
+        justify-content: start;
+    }
+
+    .about-team-grid[data-count='1'] {
+        grid-template-columns: minmax(18rem, 24rem);
+    }
+
+    .about-team-grid[data-count='2'] {
+        grid-template-columns: repeat(2, minmax(18rem, 24rem));
+    }
+
+    .about-team-grid[data-count='3'] {
+        grid-template-columns: repeat(3, minmax(18rem, 24rem));
+    }
+
+    .about-person-card {
+        border-radius: 1.25rem;
+        box-shadow: 0 16px 38px rgb(19 74 123 / 0.1);
+    }
+
+    .about-person-card__media {
+        position: relative;
+        aspect-ratio: 4 / 4.35;
+        background:
+            radial-gradient(circle at 50% 30%, rgb(255 255 255 / 0.92), transparent 6rem),
+            linear-gradient(145deg, #edf8ff 0%, #d6ebfa 100%);
+    }
+
+    .about-person-card__initials-wrap {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .about-person-card__initials-wrap::before,
+    .about-person-card__initials-wrap::after {
+        position: absolute;
+        border-radius: 999px;
+        content: '';
+    }
+
+    .about-person-card__initials-wrap::before {
+        width: 17rem;
+        height: 17rem;
+        background: rgb(0 174 254 / 0.09);
+        transform: translate(35%, 42%);
+    }
+
+    .about-person-card__initials-wrap::after {
+        width: 8rem;
+        height: 8rem;
+        border: 1px solid rgb(14 102 151 / 0.16);
+        transform: translate(-80%, -70%);
+    }
+
+    .about-person-card__initials {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        width: 6rem;
+        height: 6rem;
+        align-items: center;
+        justify-content: center;
+        border: 0.45rem solid rgb(255 255 255 / 0.72);
+        border-radius: 999px;
+        background: linear-gradient(145deg, #0e78ba, #07527f);
+        box-shadow: 0 18px 36px rgb(4 61 102 / 0.24);
+        color: #fff;
+        font-size: 1.55rem;
+        font-weight: 850;
+        letter-spacing: 0.02em;
+    }
+
+    .about-person-card__body {
+        padding: 1.5rem;
+    }
+
+    .about-person-card__body h3 {
+        font-size: clamp(1.18rem, 1.25vw, 1.4rem);
+        letter-spacing: -0.025em;
+    }
+
+    .about-person-card__role {
+        font-size: 0.94rem;
+    }
+
+    .about-person-card__bio {
+        color: #394d68;
+        font-size: 0.96rem;
+        line-height: 1.65;
+    }
+
+    .about-partner-list {
+        margin-top: clamp(2rem, 3vw, 3rem);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(1.1rem, 1.8vw, 1.75rem);
+    }
+
+    .about-partner-list[data-count='1'] {
+        grid-template-columns: minmax(30rem, 48rem);
+    }
+
+    .about-partner-card {
+        grid-template-columns: 8.5rem minmax(0, 1fr);
+        gap: clamp(1.4rem, 2.3vw, 2.25rem);
+        border-radius: 1.25rem;
+        padding: 1.5rem;
+        box-shadow: 0 16px 38px rgb(19 74 123 / 0.09);
+    }
+
+    .about-partner-list[data-count='1'] .about-partner-card {
+        min-height: 0;
+        grid-template-columns: 9rem minmax(0, 1fr);
+        padding: 1.5rem;
+    }
+
+    .about-partner-card__logo {
+        border-radius: 1rem;
+        background: linear-gradient(145deg, #fff 0%, #f4f9fd 100%);
+    }
+
+    .about-partner-card__body h3 {
+        font-size: clamp(1.2rem, 1.35vw, 1.5rem);
+        letter-spacing: -0.02em;
+    }
+
+    .about-partner-list[data-count='1'] .about-partner-card__body h3 {
+        font-size: clamp(1.25rem, 1.45vw, 1.55rem);
+    }
+
+    .about-partner-card__body p {
+        max-width: 56rem;
+        margin-top: 0.7rem;
+        color: #394d68;
+        font-size: 0.98rem;
+        line-height: 1.65;
+    }
+
+    .about-partner-card__link {
+        display: inline-flex;
+        min-height: 2.6rem;
+        align-items: center;
+        gap: 0.55rem;
+        margin-top: 1.1rem;
+        border: 1px solid #b9d5ec;
+        border-radius: 0.7rem;
+        padding-inline: 0.95rem;
+        color: #075fa8;
+        font-size: 0.88rem;
+        font-weight: 780;
+        text-decoration: none;
+        transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+    }
+
+    .about-partner-card__link:hover {
+        border-color: #0871ee;
+        background: #eff7ff;
+        color: #075fe4;
+    }
+
+    .about-career-pillars {
+        margin-top: clamp(2rem, 3vw, 3rem);
+        gap: clamp(1.1rem, 1.8vw, 1.75rem);
+    }
+
+    .about-career-pillar {
+        min-height: 12rem;
+        border-radius: 1.25rem;
+        padding: 1.6rem;
+    }
+
+    .about-career-pillar h3 {
+        font-size: 1.1rem;
+    }
+
+    .about-career-pillar p {
+        font-size: 0.95rem;
+        line-height: 1.62;
+    }
+
+    .about-career-list {
+        display: grid;
+        margin-top: clamp(1.5rem, 2.5vw, 2.5rem);
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(1.1rem, 1.8vw, 1.75rem);
+    }
+
+    .about-career-list[data-count='1'] {
+        grid-template-columns: minmax(30rem, 48rem);
+    }
+
+    .about-career-list li {
+        padding: 0;
+    }
+
+    .about-career-list li + li {
+        border-top: 0;
+    }
+
+    .about-career-card {
+        display: grid;
+        height: 100%;
+        min-height: 15rem;
+        grid-template-columns: 4rem minmax(0, 1fr);
+        gap: 1.25rem;
+        border: 1px solid #cfe0ef;
+        border-radius: 1.25rem;
+        background: #fff;
+        padding: clamp(1.4rem, 2.2vw, 2rem);
+        box-shadow: 0 16px 40px rgb(19 74 123 / 0.09);
+    }
+
+    .about-career-card__icon {
+        display: flex;
+        width: 4rem;
+        height: 4rem;
+        align-items: center;
+        justify-content: center;
+        border-radius: 1rem;
+        background: linear-gradient(145deg, #e9f6ff, #d8edff);
+        color: #0871ee;
+    }
+
+    .about-career-card__content {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+    }
+
+    .about-career-card__badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+    }
+
+    .about-career-list .about-career-card__kind,
+    .about-career-list .about-career-card__status {
+        display: inline-flex;
+        min-height: 1.75rem;
+        align-items: center;
+        border-radius: 999px;
+        padding-inline: 0.7rem;
+        font-size: 0.75rem;
+        font-weight: 800;
+    }
+
+    .about-career-list .about-career-card__kind {
+        background: #e9f4ff;
+        color: #075fa8;
+    }
+
+    .about-career-list .about-career-card__status.is-open {
+        background: #e8f8ee;
+        color: #15763c;
+    }
+
+    .about-career-list .about-career-card__status.is-closed {
+        background: #f2f4f7;
+        color: #5d6876;
+    }
+
+    .about-career-card h3 {
+        margin-top: 0.9rem;
+        color: #061538;
+        font-size: clamp(1.25rem, 1.55vw, 1.65rem);
+        font-weight: 850;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+    }
+
+    .about-career-card h3 a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .about-career-card h3 a:hover {
+        color: #075fe4;
+    }
+
+    .about-career-list .about-career-card__summary {
+        margin-top: 0.75rem;
+        color: #394d68;
+        font-size: 0.96rem;
+        line-height: 1.65;
+    }
+
+    .about-career-card__footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: auto;
+        padding-top: 1.3rem;
+    }
+
+    .about-career-list .about-career-card__date {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #53667e;
+        font-size: 0.86rem;
+        font-weight: 680;
+    }
+
+    .about-career-list .about-career-card__link {
+        display: inline-flex;
+        min-height: 2.55rem;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.7rem;
+        background: #086be6;
+        padding-inline: 1rem;
+        color: #fff;
+        font-size: 0.86rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: background-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .about-career-list .about-career-card__link:hover {
+        background: #0755bd;
+        box-shadow: 0 10px 22px rgb(8 107 230 / 0.22);
+        color: #fff;
+    }
+
+    @media (width < 64.0625rem) {
+        .about-catalog__intro {
+            display: block;
+        }
+
+        .about-catalog__lede {
+            max-width: 48rem;
+            margin-top: 1rem;
+        }
+
+        .about-team-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .about-team-grid[data-count='1'] {
+            grid-template-columns: minmax(18rem, 23rem);
+        }
+
+        .about-team-grid[data-count='2'],
+        .about-team-grid[data-count='3'] {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .about-partner-list,
+        .about-career-list {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (width < 48rem) {
+        .about-career-list[data-count='1'] {
+            grid-template-columns: 1fr;
+        }
+
+        .about-partner-list[data-count='1'] .about-partner-card {
+            min-height: 0;
+            grid-template-columns: 7rem minmax(0, 1fr);
+            padding: 1.25rem;
+        }
+
+        .about-career-card__footer {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    .career-detail-hero {
+        border-bottom: 1px solid #d9e6f1;
+        background:
+            radial-gradient(circle at 88% 12%, rgb(0 174 254 / 0.12), transparent 24rem),
+            linear-gradient(135deg, #f8fcff 0%, #edf7ff 100%);
+    }
+
+    .career-detail-hero__inner,
+    .career-detail-content__inner {
+        width: 100%;
+        max-width: 80rem;
+        margin-inline: auto;
+        padding-inline: 1.5rem;
+    }
+
+    .career-detail-hero__layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+        align-items: center;
+        gap: clamp(2.5rem, 6vw, 6rem);
+        padding-block: clamp(2.5rem, 5vw, 5.25rem);
+    }
+
+    .career-detail-hero__eyebrow,
+    .career-detail-content__heading p {
+        color: #0767ed;
+        font-size: 0.82rem;
+        font-weight: 850;
+        letter-spacing: 0.075em;
+        text-transform: uppercase;
+    }
+
+    .career-detail-hero__badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        margin-top: 1rem;
+    }
+
+    .career-detail-hero__badges span {
+        display: inline-flex;
+        min-height: 2rem;
+        align-items: center;
+        border-radius: 999px;
+        background: #e3f1ff;
+        padding-inline: 0.85rem;
+        color: #075fa8;
+        font-size: 0.8rem;
+        font-weight: 800;
+    }
+
+    .career-detail-hero__badges .is-open {
+        background: #e8f8ee;
+        color: #15763c;
+    }
+
+    .career-detail-hero__badges .is-closed {
+        background: #eef1f5;
+        color: #5d6876;
+    }
+
+    .career-detail-hero__copy h1 {
+        max-width: 48rem;
+        margin-top: 1rem;
+        color: #061538;
+        font-size: clamp(2.35rem, 4.6vw, 4.65rem);
+        font-weight: 880;
+        letter-spacing: -0.05em;
+        line-height: 1.02;
+    }
+
+    .career-detail-hero__copy h1::after,
+    .career-detail-content__heading h2::after {
+        display: block;
+        width: 4.5rem;
+        height: 0.22rem;
+        margin-top: 0.8rem;
+        border-radius: 999px;
+        background: #0871ee;
+        content: '';
+    }
+
+    .career-detail-hero__date {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-top: 1.4rem;
+        color: #384e69;
+        font-size: 0.98rem;
+        font-weight: 650;
+    }
+
+    .career-apply-card {
+        border: 1px solid #c9ddec;
+        border-radius: 1.25rem;
+        background: rgb(255 255 255 / 0.92);
+        padding: 1.75rem;
+        box-shadow: 0 18px 45px rgb(19 74 123 / 0.12);
+    }
+
+    .career-apply-card__icon {
+        display: flex;
+        width: 3.5rem;
+        height: 3.5rem;
+        align-items: center;
+        justify-content: center;
+        border-radius: 1rem;
+        background: #e6f4ff;
+        color: #0871ee;
+    }
+
+    .career-apply-card h2 {
+        margin-top: 1.1rem;
+        color: #061538;
+        font-size: 1.35rem;
+        font-weight: 850;
+    }
+
+    .career-apply-card p {
+        margin-top: 0.65rem;
+        color: #44566f;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .career-apply-card a {
+        width: 100%;
+        justify-content: center;
+        margin-top: 1.25rem;
+    }
+
+    .career-detail-content {
+        background: #fff;
+        padding-block: clamp(3.5rem, 6vw, 6rem);
+    }
+
+    .career-detail-content__inner {
+        display: grid;
+        grid-template-columns: minmax(15rem, 0.34fr) minmax(0, 0.66fr);
+        align-items: start;
+        gap: clamp(2.5rem, 6vw, 6rem);
+    }
+
+    .career-detail-content__heading h2 {
+        margin-top: 0.45rem;
+        color: #061538;
+        font-size: clamp(1.85rem, 2.8vw, 2.65rem);
+        font-weight: 870;
+        letter-spacing: -0.04em;
+        line-height: 1.08;
+    }
+
+    .career-detail-content__body {
+        max-width: 46rem;
+        color: #344961;
+        font-size: 1.05rem;
+        line-height: 1.8;
+    }
+
+    .career-detail-content__back {
+        display: inline-flex;
+        width: fit-content;
+        grid-column: 2;
+        margin-top: 0.5rem;
+        border-bottom: 2px solid #0871ee;
+        color: #075fa8;
+        font-size: 0.92rem;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    @media (width < 48rem) {
+        .career-detail-hero__inner,
+        .career-detail-content__inner {
+            padding-inline: 1rem;
+        }
+
+        .career-detail-hero__layout,
+        .career-detail-content__inner {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .career-detail-hero__copy h1 {
+            font-size: clamp(2.25rem, 11vw, 3.25rem);
+        }
+
+        .career-detail-content__back {
+            grid-column: 1;
+        }
+    }
+
+    @media (width < 40.0625rem) {
+        .about-catalog {
+            padding-block: 2.75rem;
+        }
+
+        .about-team-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .about-team-grid[data-count='1'],
+        .about-team-grid[data-count='2'],
+        .about-team-grid[data-count='3'] {
+            grid-template-columns: 1fr;
+        }
+
+        .about-partner-card,
+        .about-partner-list[data-count='1'] .about-partner-card {
+            grid-template-columns: 1fr;
+        }
+
+        .about-partner-card__logo {
+            width: 7rem;
+        }
+
+        .about-career-card {
+            grid-template-columns: 3.25rem minmax(0, 1fr);
+            gap: 1rem;
+            padding: 1.15rem;
+        }
+
+        .about-career-card__icon {
+            width: 3.25rem;
+            height: 3.25rem;
         }
     }
 
@@ -6340,6 +7509,13 @@
         border-radius: 50%;
         background: #0a76ed;
         content: '';
+    }
+
+    .ti-hub-equipment__card .ti-hub-card-link {
+        position: relative;
+        z-index: 1;
+        margin-top: auto;
+        padding-top: 1rem;
     }
 
     .ti-hub-value {
@@ -7495,6 +8671,7 @@
 
     .centres-hub-honours__grid > li {
         min-width: 0;
+        scroll-margin-top: 7rem;
         scroll-snap-align: start;
     }
 
@@ -7578,6 +8755,34 @@
         color: #30465f;
         font-size: clamp(0.76rem, 0.72vw, 0.86rem);
         line-height: 1.42;
+    }
+
+    .centres-hub-honour-card__details {
+        display: grid;
+        gap: 0.3rem;
+        margin-top: 0.62rem;
+        color: #52677f;
+        font-size: 0.72rem;
+        line-height: 1.35;
+    }
+
+    .centres-hub-honour-card__details span,
+    .centres-hub-honour-card__details a {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.32rem;
+    }
+
+    .centres-hub-honour-card__details svg {
+        flex: 0 0 auto;
+        margin-top: 0.08rem;
+        color: #0767ed;
+    }
+
+    .centres-hub-honour-card__details a {
+        width: fit-content;
+        color: #075fe4;
+        font-weight: 760;
     }
 
     .centres-hub-honour-card footer {
@@ -8623,6 +9828,7 @@
 
     .resources-hub-grid > li {
         min-width: 0;
+        scroll-margin-top: 7rem;
     }
 
     .resources-hub-card {

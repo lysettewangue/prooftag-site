@@ -17,6 +17,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -69,40 +70,98 @@ final class StaffUserResource extends Resource
     {
         return $schema->components([
             Section::make('Compte')
-                ->description('Huit rôles figés. Un utilisateur a exactement un rôle. Le dernier Super administrateur ne peut pas être rétrogradé ni supprimé. L’administrateur ne gère pas les Super administrateurs.')
+                ->description('Renseignez l’identité de la personne et choisissez le rôle correspondant à ses responsabilités.')
                 ->schema([
                     TextInput::make('name')->required()->maxLength(255)->label('Nom'),
-                    TextInput::make('email')->email()->required()->maxLength(255)->label('E-mail'),
+                    TextInput::make('email')
+                        ->email()
+                        ->required()
+                        ->unique(ignoreRecord: true)
+                        ->maxLength(255)
+                        ->label('E-mail'),
                     TextInput::make('password')
                         ->password()
                         ->revealable()
                         ->required(fn (string $operation): bool => $operation === 'create')
                         ->minLength(8)
+                        ->autocomplete('new-password')
+                        ->helperText(fn (string $operation): string => $operation === 'create'
+                            ? 'Au moins 8 caractères.'
+                            : 'Laissez vide pour conserver le mot de passe actuel.')
                         ->label('Mot de passe'),
                     Select::make('role')
                         ->label('Rôle')
                         ->options(self::roleOptions())
+                        ->helperText('Le rôle détermine automatiquement les rubriques et les actions autorisées.')
+                        ->native(false)
                         ->required(),
-                ]),
+                ])
+                ->columns(2),
         ]);
     }
 
     public static function table(Table $table): Table
     {
+        $superAdminCount = null;
+
         return $table
             ->columns([
                 TextColumn::make('name')->label('Nom')->searchable(),
                 TextColumn::make('email')->label('E-mail')->searchable(),
                 TextColumn::make('role')
                     ->label('Rôle')
+                    ->badge()
+                    ->color('info')
                     ->getStateUsing(function (User $record): string {
                         $code = $record->getRoleNames()->first();
                         $role = is_string($code) ? StaffRole::tryFrom($code) : null;
 
                         return $role instanceof StaffRole ? StaffUsers::label($role) : '—';
                     }),
+                TextColumn::make('protection')
+                    ->label('Protection')
+                    ->badge()
+                    ->color('warning')
+                    ->getStateUsing(function (User $record) use (&$superAdminCount): ?string {
+                        $actor = auth()->user();
+
+                        if ($actor instanceof User && $actor->is($record)) {
+                            return 'Votre compte';
+                        }
+
+                        if (! $record->hasRole(StaffRole::SuperAdmin->value)) {
+                            return null;
+                        }
+
+                        $superAdminCount ??= StaffUsers::superAdminCount();
+
+                        return $superAdminCount === 1 ? 'Compte essentiel' : null;
+                    })
+                    ->placeholder('—'),
+                TextColumn::make('updated_at')
+                    ->label('Dernière modification')
+                    ->dateTime('d/m/Y à H:i')
+                    ->sortable(),
             ])
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->latest('id'));
+            ->filters([
+                SelectFilter::make('staff_role')
+                    ->label('Rôle')
+                    ->options(self::roleOptions())
+                    ->query(function (Builder $query, array $data): Builder {
+                        $role = $data['value'] ?? null;
+
+                        return $query->when(
+                            is_string($role) && $role !== '',
+                            fn (Builder $query): Builder => $query->whereHas(
+                                'roles',
+                                fn (Builder $query): Builder => $query->where('name', $role),
+                            ),
+                        );
+                    }),
+            ])
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query
+                ->with('roles')
+                ->latest('id'));
     }
 
     public static function getPages(): array

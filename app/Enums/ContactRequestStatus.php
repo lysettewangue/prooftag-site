@@ -29,8 +29,8 @@ enum ContactRequestStatus: string
             self::New => [self::InProgress, self::Spam, self::Closed],
             self::InProgress => [self::Responded, self::Closed, self::Spam],
             self::Responded => [self::Closed, self::InProgress],
-            self::Closed => [],
-            self::Spam => [self::Closed],
+            self::Closed => [self::InProgress],
+            self::Spam => [self::InProgress, self::Closed],
         };
     }
 

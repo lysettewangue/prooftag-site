@@ -52,7 +52,7 @@ final class EditSecurityPoint extends EditRecord
             if ($actor->can('translate', $record)) {
                 $row = $data['translations'][Locale::English->value] ?? null;
 
-                if (is_array($row)) {
+                if (is_array($row) && filled($row['title'] ?? null)) {
                     $this->performTranslate($record, $actor, $this->translationPayload(Locale::English->value, $row));
                 }
             }

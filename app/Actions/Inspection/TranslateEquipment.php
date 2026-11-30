@@ -32,17 +32,20 @@ final class TranslateEquipment
         $title = trim((string) ($data['title'] ?? ''));
 
         if ($title === '') {
-            throw new DomainRuleViolation('Equipment title is required.');
+            throw new DomainRuleViolation('Le nom de l’équipement est obligatoire.');
         }
 
-        $slug = trim((string) ($data['slug'] ?? ''));
+        $existing = $equipment->translations()
+            ->where('locale', $locale->value)
+            ->first();
+        $slug = trim((string) ($data['slug'] ?? $existing?->slug ?? ''));
 
         if ($slug === '') {
             $slug = Str::slug($title);
         }
 
         if ($slug === '') {
-            throw new DomainRuleViolation('Equipment slug is required.');
+            throw new DomainRuleViolation('Impossible de générer l’adresse de la fiche équipement.');
         }
 
         $duplicate = EquipmentTranslation::query()
@@ -52,7 +55,7 @@ final class TranslateEquipment
             ->exists();
 
         if ($duplicate) {
-            throw new DomainRuleViolation('Equipment slugs must be unique per locale.');
+            throw new DomainRuleViolation('Cette adresse est déjà utilisée par un autre équipement.');
         }
 
         $translation = $equipment->translations()->updateOrCreate(
@@ -68,7 +71,7 @@ final class TranslateEquipment
         );
 
         if (! $translation instanceof EquipmentTranslation) {
-            throw new DomainRuleViolation('Could not persist the equipment translation.');
+            throw new DomainRuleViolation('La traduction de l’équipement n’a pas pu être enregistrée.');
         }
 
         ContentCache::flush();

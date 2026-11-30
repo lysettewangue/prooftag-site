@@ -11,9 +11,9 @@ use App\Models\PostTranslation;
 use App\Models\User;
 use App\Support\BodyContent;
 use App\Support\ContentCache;
+use App\Support\UniqueTranslationSlug;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 
 final class TranslatePost
 {
@@ -32,27 +32,19 @@ final class TranslatePost
         $title = trim((string) ($data['title'] ?? ''));
 
         if ($title === '') {
-            throw new DomainRuleViolation('Post title is required.');
+            throw new DomainRuleViolation('Le titre de la publication est obligatoire.');
         }
 
-        $slug = trim((string) ($data['slug'] ?? ''));
+        $slug = UniqueTranslationSlug::make(
+            PostTranslation::class,
+            'post_id',
+            (int) $post->id,
+            $locale->value,
+            trim((string) ($data['slug'] ?? '')) ?: $title,
+        );
 
         if ($slug === '') {
-            $slug = Str::slug($title);
-        }
-
-        if ($slug === '') {
-            throw new DomainRuleViolation('Post slug is required.');
-        }
-
-        $duplicate = PostTranslation::query()
-            ->where('locale', $locale->value)
-            ->where('slug', $slug)
-            ->where('post_id', '!=', $post->id)
-            ->exists();
-
-        if ($duplicate) {
-            throw new DomainRuleViolation('Post slugs must be unique per locale.');
+            throw new DomainRuleViolation('L’adresse de la publication ne peut pas être générée à partir de ce titre.');
         }
 
         $summary = $data['summary'] ?? null;
@@ -72,7 +64,7 @@ final class TranslatePost
         );
 
         if (! $translation instanceof PostTranslation) {
-            throw new DomainRuleViolation('Could not persist the post translation.');
+            throw new DomainRuleViolation('La publication n’a pas pu être enregistrée.');
         }
 
         ContentCache::flush();

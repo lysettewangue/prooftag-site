@@ -7,6 +7,8 @@ namespace App\Filament\Resources\Posts\Pages;
 use App\Actions\Editorial\TranslatePost;
 use App\Actions\Editorial\UpdatePost;
 use App\Actions\Media\AttachMedia;
+use App\Actions\Media\TranslateMedia;
+use App\Actions\Media\UpdateMedia;
 use App\Domain\Exceptions\DomainRuleViolation;
 use App\Enums\Locale;
 use App\Filament\Resources\Posts\PostResource;
@@ -15,6 +17,9 @@ use App\Filament\Support\SavesViaDomainActions;
 use App\Models\Post;
 use App\Models\User;
 use App\Support\BodyContent;
+use App\Support\ContentCache;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
@@ -29,6 +34,21 @@ final class EditPost extends EditRecord
     use SavesViaDomainActions;
 
     protected static string $resource = PostResource::class;
+
+    /**
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            ...$this->publicationActions(),
+            DeleteAction::make()
+                ->label('Supprimer')
+                ->modalHeading('Placer cette publication dans la corbeille ?')
+                ->modalDescription('La publication pourra être restaurée depuis l’onglet « Corbeille ».')
+                ->successNotificationTitle('Publication placée dans la corbeille.'),
+        ];
+    }
 
     /**
      * @param  array<string, mixed>  $data
@@ -68,11 +88,31 @@ final class EditPost extends EditRecord
             $file = is_array($hero) ? (array_values($hero)[0] ?? null) : $hero;
 
             if ($file instanceof UploadedFile) {
-                (new AttachMedia)->handle($record, $actor, $file, 'images', [
+                $previousMedia = $record->getMedia('images');
+                $newMedia = (new AttachMedia)->handle($record, $actor, $file, 'images', [
                     'alt.fr' => $altFr,
                     'alt.en' => $altEn,
                     'rights' => 'PROOFTAG-CATIS',
                 ]);
+
+                $previousMedia
+                    ->reject(fn ($media): bool => $media->is($newMedia))
+                    ->each->delete();
+
+                ContentCache::flush();
+            } else {
+                $media = $record->getFirstMedia('images');
+
+                if ($media !== null && $actor->can('update', $media) && $altFr !== $media->altFr()) {
+                    (new UpdateMedia)->handle($media, $actor, [
+                        'alt.fr' => $altFr,
+                        'rights' => $media->rights(),
+                    ]);
+                }
+
+                if ($media !== null && $actor->can('translate', $media) && $altEn !== $media->altEn()) {
+                    (new TranslateMedia)->handle($media, $actor, ['alt.en' => $altEn]);
+                }
             }
         } catch (DomainRuleViolation $exception) {
             Notification::make()->danger()->title($exception->getMessage())->send();
@@ -100,6 +140,13 @@ final class EditPost extends EditRecord
             $data['category_ids'] = $record->categories()->pluck('categories.id')->all();
             $data['product_ids'] = $record->products()->pluck('products.id')->all();
             $data['expertise_ids'] = $record->expertises()->pluck('expertises.id')->all();
+
+            $media = $record->getFirstMedia('images');
+
+            if ($media !== null) {
+                $data['hero_alt_fr'] = $media->altFr();
+                $data['hero_alt_en'] = $media->altEn();
+            }
         }
 
         return $data;

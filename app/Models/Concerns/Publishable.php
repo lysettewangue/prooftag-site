@@ -7,6 +7,7 @@ namespace App\Models\Concerns;
 use App\Domain\Publication\Visibility;
 use App\Domain\Translation\LocaleAvailability;
 use App\Enums\PublicationStatus;
+use App\Support\ContentCache;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,23 @@ use Illuminate\Support\Carbon;
 trait Publishable
 {
     use SoftDeletes;
+
+    public static function bootPublishable(): void
+    {
+        static::restoring(function (Model $model): void {
+            $model->setAttribute('publication_status', PublicationStatus::Draft);
+            $model->setAttribute('published_at', null);
+            $model->setAttribute('scheduled_for', null);
+        });
+
+        static::restored(static function (): void {
+            ContentCache::flush();
+        });
+
+        static::deleted(static function (): void {
+            ContentCache::flush();
+        });
+    }
 
     public function initializePublishable(): void
     {

@@ -16,11 +16,11 @@ final class DeleteStaffUser
         Gate::forUser($actor)->authorize('delete', $staff);
 
         if (StaffUsers::isLastSuperAdmin($staff)) {
-            throw new DomainRuleViolation('The last Super Administrator cannot be deleted.');
+            throw new DomainRuleViolation('Le dernier super administrateur ne peut pas être supprimé.');
         }
 
         if ($actor->is($staff)) {
-            throw new DomainRuleViolation('Staff cannot delete their own account.');
+            throw new DomainRuleViolation('Vous ne pouvez pas supprimer votre propre compte.');
         }
 
         $staff->delete();

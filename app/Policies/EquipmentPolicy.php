@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Enums\StaffPermission;
 use App\Enums\StaffRole;
+use App\Enums\PublicationStatus;
 use App\Models\Equipment;
 use App\Models\User;
 use App\Support\StaffAccess;
@@ -36,12 +37,18 @@ final class EquipmentPolicy
 
     public function delete(User $user, Equipment $equipment): bool
     {
-        return false;
+        return StaffAccess::isAdmin($user)
+            && in_array($equipment->publication_status, [PublicationStatus::Draft, PublicationStatus::Archived], true);
     }
 
     public function forceDelete(User $user, Equipment $equipment): bool
     {
-        return false;
+        return StaffAccess::isAdmin($user) && $equipment->trashed();
+    }
+
+    public function restore(User $user, Equipment $equipment): bool
+    {
+        return StaffAccess::isAdmin($user);
     }
 
     public function translate(User $user, Equipment $equipment): bool

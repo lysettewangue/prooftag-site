@@ -16,6 +16,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -32,6 +33,7 @@ final class EditMediaLibraryItem extends EditRecord
         return [
             Action::make('download')
                 ->label('Télécharger')
+                ->icon(Heroicon::OutlinedArrowDownTray)
                 ->action(function (): StreamedResponse {
                     $record = $this->getRecord();
 
@@ -42,6 +44,9 @@ final class EditMediaLibraryItem extends EditRecord
                     return $record->toResponse(request());
                 }),
             DeleteAction::make()
+                ->label('Supprimer le fichier')
+                ->modalHeading('Supprimer ce fichier ?')
+                ->modalDescription('La suppression est refusée si ce fichier est encore nécessaire à un contenu public.')
                 ->using(function (Model $record): void {
                     $user = auth()->user();
 
@@ -84,6 +89,9 @@ final class EditMediaLibraryItem extends EditRecord
                 (new UpdateMedia)->handle($record, $user, [
                     'alt.fr' => is_string($data['alt_fr'] ?? null) ? $data['alt_fr'] : '',
                     'rights' => is_string($data['rights'] ?? null) ? $data['rights'] : '',
+                    'source_url' => is_string($data['source_url'] ?? null) ? $data['source_url'] : '',
+                    'source_label.fr' => is_string($data['source_label_fr'] ?? null) ? $data['source_label_fr'] : '',
+                    'source_label.en' => is_string($data['source_label_en'] ?? null) ? $data['source_label_en'] : '',
                 ]);
             }
 
@@ -117,6 +125,9 @@ final class EditMediaLibraryItem extends EditRecord
             $data['alt_fr'] = $record->altFr();
             $data['alt_en'] = $record->altEn();
             $data['rights'] = $record->rights();
+            $data['source_url'] = (string) $record->getCustomProperty('source_url', '');
+            $data['source_label_fr'] = (string) $record->getCustomProperty('source_label.fr', '');
+            $data['source_label_en'] = (string) $record->getCustomProperty('source_label.en', '');
         }
 
         return $data;

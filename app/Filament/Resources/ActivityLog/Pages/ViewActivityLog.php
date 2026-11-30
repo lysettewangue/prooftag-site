@@ -10,4 +10,14 @@ use Filament\Resources\Pages\ViewRecord;
 final class ViewActivityLog extends ViewRecord
 {
     protected static string $resource = ActivityLogResource::class;
+
+    public function getTitle(): string
+    {
+        return 'Détail de l’activité';
+    }
+
+    public function getSubheading(): string
+    {
+        return 'Informations enregistrées automatiquement par le système.';
+    }
 }

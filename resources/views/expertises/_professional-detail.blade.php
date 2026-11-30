@@ -1,8 +1,28 @@
 @php
     $copy = __('ui.expertise');
+    $productsCopy = __('ui.products');
     $locale = app()->getLocale();
     $indexUrl = route($locale.'.expertises.index');
     $contactUrl = route($locale.'.contact');
+    $heroIcon = \App\Support\ExpertiseVisual::iconFor($expertise);
+    $heroAlt = $expertise->getFirstMediaUrl('images') !== ''
+        ? \App\Support\ExpertiseVisual::altFor($expertise, $locale)
+        : $page['hero_alt'];
+    $heroLede = $summary ?: $page['hero_lede'];
+    $productCards = $products->map(function ($product) use ($locale, $productsCopy) {
+        $translation = $product->translationFor($locale);
+
+        return [
+            'name' => $product->public_name,
+            'summary' => \App\Support\PublicEditorialCopy::summary($translation?->summary)
+                ?? $productsCopy['catalog_descriptions'][$product->codeValue()]
+                ?? $productsCopy['card_fallback'],
+            'url' => \App\Support\PublicPath::for($product, $locale),
+            'image' => \App\Support\ProductVisual::imageFor($product),
+            'alt' => \App\Support\ProductVisual::altFor($product, $locale),
+            'contain' => $product->codeValue() === 'DOSER',
+        ];
+    });
 @endphp
 
 <x-layouts.public
@@ -32,7 +52,7 @@
                         {{ $page['hero_eyebrow'] }}
                     </p>
                     <h1 id="professional-expertise-title">{{ $title }}</h1>
-                    <p class="ct-product-hero__lede">{{ $page['hero_lede'] }}</p>
+                    <p class="ct-product-hero__lede">{{ $heroLede }}</p>
 
                     <ul class="ct-product-hero__tags" aria-label="{{ $title }}">
                         @foreach ($page['hero_tags'] as $tag)
@@ -54,7 +74,7 @@
                 <figure class="ct-product-hero__visual public-reveal">
                     <img
                         src="{{ $heroImage }}"
-                        alt="{{ $page['hero_alt'] }}"
+                        alt="{{ $heroAlt }}"
                         width="1152"
                         height="864"
                         fetchpriority="high"
@@ -89,16 +109,20 @@
             <div class="ct-product-overview__content expertise-professional-overview__content public-reveal">
                 <p class="ct-product-section__eyebrow">{{ $page['overview_eyebrow'] }}</p>
                 <h2 id="professional-overview-title">{{ $page['overview_title'] }}</h2>
-                <p>{{ $page['overview_body'] }}</p>
-                <p>{{ $page['overview_body_secondary'] }}</p>
-                <ul class="ct-product-check-list">
-                    @foreach ($page['overview_points'] as $point)
-                        <li>
-                            <span aria-hidden="true"><x-public.icon name="check" :size="16" stroke-width="2.2" /></span>
-                            {{ $point }}
-                        </li>
-                    @endforeach
-                </ul>
+                @if (filled($body_html))
+                    <div class="ct-product-overview__editorial">{!! $body_html !!}</div>
+                @else
+                    <p>{{ $page['overview_body'] }}</p>
+                    <p>{{ $page['overview_body_secondary'] }}</p>
+                    <ul class="ct-product-check-list">
+                        @foreach ($page['overview_points'] as $point)
+                            <li>
+                                <span aria-hidden="true"><x-public.icon name="check" :size="16" stroke-width="2.2" /></span>
+                                {{ $point }}
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
         </div>
     </section>
@@ -146,6 +170,36 @@
         </div>
     </section>
 
+    @if ($productCards->isNotEmpty())
+        <section class="ct-product-related" aria-labelledby="professional-products-title">
+            <div class="ct-product-section">
+                <header class="ct-product-section__header public-reveal">
+                    <p class="ct-product-section__eyebrow">{{ $copy['related_products'] }}</p>
+                    <h2 id="professional-products-title">{{ $copy['generic_products_title'] }}</h2>
+                    <p>{{ $copy['generic_products_body'] }}</p>
+                </header>
+                <ul class="ct-product-related__grid">
+                    @foreach ($productCards as $index => $product)
+                        <li class="public-reveal" style="--ct-delay: {{ $index * 70 }}ms">
+                            <article class="ct-product-related__card">
+                                <a href="{{ $product['url'] }}" aria-label="{{ $product['name'] }}">
+                                    <div @class(['ct-product-related__media', 'ct-product-related__media--contain' => $product['contain']])>
+                                        <img src="{{ $product['image'] }}" alt="{{ $product['alt'] }}" loading="lazy">
+                                    </div>
+                                    <div class="ct-product-related__body">
+                                        <h3>{{ $product['name'] }}</h3>
+                                        <p>{{ $product['summary'] }}</p>
+                                        <span>{{ $productsCopy['card_action'] }}</span>
+                                    </div>
+                                </a>
+                            </article>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
+
     @if ($siblings->isNotEmpty())
         <section class="ct-product-related" aria-labelledby="professional-related-title">
             <div class="ct-product-section">
@@ -160,8 +214,8 @@
                         @php
                             $siblingHref = \App\Support\PublicPath::for($sibling, $locale);
                             $siblingTitle = $sibling->translationFor($locale)?->title
-                                ?? $sibling->code->titles()[$locale]
-                                ?? $sibling->code->value;
+                                ?? $sibling->coreCode()?->titles()[$locale]
+                                ?? $sibling->codeValue();
                             $siblingSummary = \App\Support\PublicEditorialCopy::summary(
                                 $sibling->translationFor($locale)?->summary
                             );

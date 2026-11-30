@@ -7,6 +7,9 @@ namespace App\Filament\Widgets;
 use App\Enums\ContactRequestStatus;
 use App\Filament\Resources\ContactRequests\ContactRequestResource;
 use App\Models\ContactRequest;
+use App\Models\User;
+use App\Enums\StaffPermission;
+use App\Support\StaffAccess;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -18,6 +21,13 @@ final class LatestContactRequests extends TableWidget
     protected static ?int $sort = 3;
 
     protected int | string | array $columnSpan = 'full';
+
+    public static function canView(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && StaffAccess::can($user, StaffPermission::ContactInbox);
+    }
 
     public function table(Table $table): Table
     {

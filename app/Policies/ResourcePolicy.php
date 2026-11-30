@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Enums\StaffPermission;
 use App\Enums\StaffRole;
+use App\Enums\PublicationStatus;
 use App\Models\Resource;
 use App\Models\User;
 use App\Support\StaffAccess;
@@ -36,12 +37,23 @@ final class ResourcePolicy
 
     public function delete(User $user, Resource $resource): bool
     {
-        return false;
+        return StaffAccess::isAdmin($user)
+            && in_array($resource->publication_status, [PublicationStatus::Draft, PublicationStatus::Archived], true);
     }
 
     public function forceDelete(User $user, Resource $resource): bool
     {
-        return false;
+        return StaffAccess::isAdmin($user) && $resource->trashed();
+    }
+
+    public function restore(User $user, Resource $resource): bool
+    {
+        return StaffAccess::isAdmin($user);
+    }
+
+    public function reorder(User $user): bool
+    {
+        return StaffAccess::canUpdateTechnical($user);
     }
 
     public function translate(User $user, Resource $resource): bool

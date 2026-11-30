@@ -13,6 +13,7 @@ class SiteSettingTranslation extends Model
         'site_setting_id',
         'locale',
         'tagline',
+        'opening_hours',
         'meta_title',
         'meta_description',
         'canonical_path',

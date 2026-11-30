@@ -23,6 +23,7 @@ class ResourceContentMigrationSeeder extends Seeder
 
         $this->upsert([
             'match_slug_fr' => 'loi-2022-007-protection-patrimoine-routier',
+            'sort_order' => 4,
             'regulatory_status' => ResourceRegulatoryStatus::Current,
             'authority' => 'Présidence de la République du Cameroun',
             'issued_on' => '2022-04-27',
@@ -48,6 +49,7 @@ class ResourceContentMigrationSeeder extends Seeder
 
         $this->upsert([
             'match_slug_fr' => 'decret-79-341-reglementation-circulation-routiere',
+            'sort_order' => 1,
             'regulatory_status' => ResourceRegulatoryStatus::Historical,
             'authority' => 'Présidence de la République du Cameroun',
             'issued_on' => '1979-09-03',
@@ -78,6 +80,7 @@ class ResourceContentMigrationSeeder extends Seeder
 
         $this->upsert([
             'match_slug_fr' => 'annuaire-statistique-transports-2025',
+            'sort_order' => 2,
             'regulatory_status' => ResourceRegulatoryStatus::Current,
             'authority' => 'Ministère des Transports du Cameroun',
             'issued_on' => null,
@@ -103,6 +106,7 @@ class ResourceContentMigrationSeeder extends Seeder
 
         $this->upsert([
             'match_slug_fr' => 'annuaire-statistique-transports-2023',
+            'sort_order' => 3,
             'regulatory_status' => ResourceRegulatoryStatus::Historical,
             'authority' => 'Ministère des Transports du Cameroun',
             'issued_on' => null,
@@ -133,6 +137,7 @@ class ResourceContentMigrationSeeder extends Seeder
     /**
      * @param  array{
      *     match_slug_fr: string,
+     *     sort_order: int,
      *     regulatory_status: ResourceRegulatoryStatus,
      *     authority: string,
      *     issued_on: string|null,
@@ -159,6 +164,7 @@ class ResourceContentMigrationSeeder extends Seeder
             'authority' => $payload['authority'],
             'issued_on' => $payload['issued_on'],
             'relates_to_ct' => $payload['relates_to_ct'],
+            'sort_order' => $payload['sort_order'],
             'publication_status' => PublicationStatus::Published,
             'published_at' => $resource->published_at ?? now(),
             'scheduled_for' => null,

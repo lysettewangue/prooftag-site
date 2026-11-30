@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Enums\StaffPermission;
 use App\Enums\StaffRole;
+use App\Enums\PublicationStatus;
 use App\Models\TeamMember;
 use App\Models\User;
 use App\Support\StaffAccess;
@@ -36,12 +37,23 @@ final class TeamMemberPolicy
 
     public function delete(User $user, TeamMember $member): bool
     {
-        return false;
+        return StaffAccess::isAdmin($user)
+            && in_array($member->publication_status, [PublicationStatus::Draft, PublicationStatus::Archived], true);
     }
 
     public function forceDelete(User $user, TeamMember $member): bool
     {
-        return false;
+        return StaffAccess::isAdmin($user) && $member->trashed();
+    }
+
+    public function restore(User $user, TeamMember $member): bool
+    {
+        return StaffAccess::isAdmin($user);
+    }
+
+    public function reorder(User $user): bool
+    {
+        return StaffAccess::canUpdateCommunications($user);
     }
 
     public function translate(User $user, TeamMember $member): bool

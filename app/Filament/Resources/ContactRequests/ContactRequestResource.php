@@ -9,6 +9,7 @@ use App\Filament\Resources\ContactRequests\Pages\EditContactRequest;
 use App\Filament\Resources\ContactRequests\Pages\ListContactRequests;
 use App\Filament\Support\AuthorizesCmsResource;
 use App\Models\ContactRequest;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -29,13 +30,25 @@ final class ContactRequestResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedInbox;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Support';
+    protected static string|\UnitEnum|null $navigationGroup = 'Contact';
 
-    protected static ?string $navigationLabel = 'Demandes';
+    protected static ?string $navigationLabel = 'Messages reçus';
 
-    protected static ?int $navigationSort = 80;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $slug = 'contact-requests';
+
+    public static function getNavigationBadge(): ?string
+    {
+        $count = ContactRequest::query()->where('status', ContactRequestStatus::New)->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'danger';
+    }
 
     public static function canCreate(): bool
     {
@@ -65,21 +78,48 @@ final class ContactRequestResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Demande')
-                ->description('A-13 : Nouveau → En cours → Répondu → Clos, ou Spam. Pas de publication. Création uniquement via le formulaire public. Pas de suppression : clore ou marquer spam.')
+            Section::make('Suivi de la demande')
+                ->description('Le statut indique où en est le traitement. Utilisez les actions en haut de la page pour le faire évoluer.')
                 ->schema([
-                    TextInput::make('status')->disabled()->label('Statut'),
+                    TextInput::make('status')
+                        ->disabled()
+                        ->label('Statut actuel')
+                        ->formatStateUsing(fn (ContactRequestStatus|string|null $state): string => self::statusLabel($state)),
+                    TextInput::make('created_at')
+                        ->disabled()
+                        ->label('Reçue le')
+                        ->formatStateUsing(fn ($state): string => $state instanceof \DateTimeInterface ? $state->format('d/m/Y à H:i') : (string) $state),
+                    TextInput::make('locale')
+                        ->disabled()
+                        ->label('Langue du formulaire')
+                        ->formatStateUsing(fn (?string $state): string => $state === 'en' ? 'Anglais' : 'Français'),
+                ])->columns(3),
+            Section::make('Coordonnées du demandeur')
+                ->description('Utilisez les boutons « Répondre par e-mail » ou « Appeler » en haut de la page.')
+                ->schema([
                     TextInput::make('name')->disabled()->label('Nom'),
                     TextInput::make('organization')->disabled()->label('Organisation / Entreprise'),
                     TextInput::make('email')->disabled()->label('E-mail'),
                     TextInput::make('phone')->disabled()->label('Téléphone'),
+                ])->columns(2),
+            Section::make('Message')
+                ->schema([
                     TextInput::make('subject')->disabled()->label('Objet'),
-                    Textarea::make('message')->disabled()->rows(8)->label('Message'),
-                    TextInput::make('locale')->disabled()->label('Locale'),
-                    TextInput::make('ip')->disabled()->label('IP'),
-                    TextInput::make('user_agent')->disabled()->label('User-agent'),
-                    TextInput::make('notified_at')->disabled()->label('Notifié le'),
+                    Textarea::make('message')->disabled()->rows(10)->label('Contenu du message')->columnSpanFull(),
                 ]),
+            Section::make('Informations techniques')
+                ->description('Informations réservées au diagnostic et à la lutte contre les abus. Elles ne sont jamais affichées sur le site public.')
+                ->schema([
+                    TextInput::make('ip')->disabled()->label('Adresse IP'),
+                    TextInput::make('user_agent')->disabled()->label('Navigateur / appareil'),
+                    TextInput::make('notified_at')
+                        ->disabled()
+                        ->label('Notification envoyée le')
+                        ->formatStateUsing(fn ($state): string => $state instanceof \DateTimeInterface ? $state->format('d/m/Y à H:i') : ($state ? (string) $state : 'Non envoyée')),
+                ])
+                ->columns(2)
+                ->collapsible()
+                ->collapsed(),
         ]);
     }
 
@@ -87,28 +127,20 @@ final class ContactRequestResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('created_at')->dateTime()->label('Reçue')->sortable(),
+                TextColumn::make('created_at')->dateTime('d/m/Y H:i')->label('Reçue')->sortable(),
                 TextColumn::make('name')->label('Nom')->searchable(),
                 TextColumn::make('organization')->label('Organisation')->toggleable(),
-                TextColumn::make('email')->label('E-mail')->searchable(),
-                TextColumn::make('subject')->label('Objet')->limit(40),
+                TextColumn::make('email')
+                    ->label('E-mail')
+                    ->searchable()
+                    ->copyable()
+                    ->url(fn (ContactRequest $record): string => 'mailto:'.$record->email),
+                TextColumn::make('subject')->label('Objet')->limit(55)->wrap(),
                 TextColumn::make('status')
                     ->label('Statut')
                     ->badge()
-                    ->formatStateUsing(function (ContactRequestStatus|string|null $state): string {
-                        $status = $state instanceof ContactRequestStatus
-                            ? $state
-                            : ContactRequestStatus::tryFrom((string) $state);
-
-                        return match ($status) {
-                            ContactRequestStatus::New => 'Nouveau',
-                            ContactRequestStatus::InProgress => 'En cours',
-                            ContactRequestStatus::Responded => 'Répondu',
-                            ContactRequestStatus::Closed => 'Clos',
-                            ContactRequestStatus::Spam => 'Spam',
-                            default => '—',
-                        };
-                    }),
+                    ->formatStateUsing(fn (ContactRequestStatus|string|null $state): string => self::statusLabel($state))
+                    ->color(fn (ContactRequestStatus|string|null $state): string => self::statusColor($state)),
             ])
             ->filters([
                 SelectFilter::make('status')
@@ -121,7 +153,41 @@ final class ContactRequestResource extends Resource
                         ContactRequestStatus::Spam->value => 'Spam',
                     ]),
             ])
+            ->recordActions([
+                EditAction::make()->label('Ouvrir'),
+            ])
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->latest('id'));
+    }
+
+    public static function statusLabel(ContactRequestStatus|string|null $state): string
+    {
+        return match (self::status($state)) {
+            ContactRequestStatus::New => 'Nouveau',
+            ContactRequestStatus::InProgress => 'En cours',
+            ContactRequestStatus::Responded => 'Répondu',
+            ContactRequestStatus::Closed => 'Clos',
+            ContactRequestStatus::Spam => 'Spam',
+            default => '—',
+        };
+    }
+
+    public static function statusColor(ContactRequestStatus|string|null $state): string
+    {
+        return match (self::status($state)) {
+            ContactRequestStatus::New => 'danger',
+            ContactRequestStatus::InProgress => 'primary',
+            ContactRequestStatus::Responded => 'success',
+            ContactRequestStatus::Closed => 'gray',
+            ContactRequestStatus::Spam => 'warning',
+            default => 'gray',
+        };
+    }
+
+    private static function status(ContactRequestStatus|string|null $state): ?ContactRequestStatus
+    {
+        return $state instanceof ContactRequestStatus
+            ? $state
+            : ContactRequestStatus::tryFrom((string) $state);
     }
 
     public static function getPages(): array

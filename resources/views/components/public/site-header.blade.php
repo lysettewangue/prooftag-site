@@ -12,7 +12,7 @@
     <div class="public-main-nav">
         <div class="public-main-nav__inner">
             <a href="{{ locale_route('home') }}" class="public-main-nav__logo" aria-label="{{ __('ui.brand_home') }}">
-                <img src="{{ asset('images/brand/logo.png') }}" width="250" height="72" alt="{{ config('app.name') }}">
+                <img src="{{ $header['logo_url'] }}" width="250" height="72" alt="{{ $header['logo_alt'] }}">
             </a>
 
             <span class="public-main-nav__divider" aria-hidden="true"></span>

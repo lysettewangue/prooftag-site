@@ -20,13 +20,15 @@ final class TranslateProduct
      */
     public function handle(Product $product, User $actor, array $data): ProductTranslation
     {
-        Gate::forUser($actor)->authorize('translate', $product);
-
         $locale = Locale::from((string) $data['locale']);
+        Gate::forUser($actor)->authorize(
+            $locale === Locale::French ? 'update' : 'translate',
+            $product,
+        );
         $slug = $product->slug_fragment;
 
         if (isset($data['slug']) && $data['slug'] !== $slug) {
-            throw new DomainRuleViolation('Product slugs must equal the frozen fragment.');
+            throw new DomainRuleViolation('L’adresse de cette solution est protégée afin de préserver les liens du site.');
         }
 
         $translation = $product->translations()->updateOrCreate(
@@ -38,7 +40,7 @@ final class TranslateProduct
         );
 
         if (! $translation instanceof ProductTranslation) {
-            throw new DomainRuleViolation('Could not persist the product translation.');
+            throw new DomainRuleViolation('Les informations de la solution n’ont pas pu être enregistrées.');
         }
 
         ContentCache::flush();

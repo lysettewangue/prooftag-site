@@ -10,9 +10,9 @@ use App\Models\TeamMember;
 use App\Models\TeamMemberTranslation;
 use App\Models\User;
 use App\Support\ContentCache;
+use App\Support\UniqueTranslationSlug;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 
 final class TranslateTeamMember
 {
@@ -34,28 +34,16 @@ final class TranslateTeamMember
             throw new DomainRuleViolation('Team member title is required.');
         }
 
-        $slug = trim((string) ($data['slug'] ?? ''));
-
-        if ($slug === '') {
-            $slug = Str::slug($title);
-        }
-
-        if ($slug === '') {
-            $slug = Str::slug($member->full_name);
-        }
+        $slug = UniqueTranslationSlug::make(
+            TeamMemberTranslation::class,
+            'team_member_id',
+            (int) $member->id,
+            $locale->value,
+            trim((string) ($data['slug'] ?? '')) ?: ($title ?: $member->full_name),
+        );
 
         if ($slug === '') {
             throw new DomainRuleViolation('Team member slug is required.');
-        }
-
-        $duplicate = TeamMemberTranslation::query()
-            ->where('locale', $locale->value)
-            ->where('slug', $slug)
-            ->where('team_member_id', '!=', $member->id)
-            ->exists();
-
-        if ($duplicate) {
-            throw new DomainRuleViolation('Team member slugs must be unique per locale.');
         }
 
         $bio = $data['bio'] ?? null;

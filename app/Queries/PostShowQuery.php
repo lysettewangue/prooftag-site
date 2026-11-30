@@ -70,7 +70,9 @@ final class PostShowQuery
         $hasCustomMedia = $media !== null;
         $mediaUrl = $media?->getUrl() ?: asset('images/content/news/default-cover.svg');
         $mediaAlt = $hasCustomMedia
-            ? $this->mediaAlt($media?->getCustomProperty('alt'), $locale, $title)
+            ? ($media?->altFr() !== '' || $media?->altEn() !== ''
+                ? ($locale === Locale::English->value ? ($media?->altEn() ?: $media?->altFr()) : ($media?->altFr() ?: $media?->altEn()))
+                : $title)
             : (string) __('ui.article.default_cover_alt', locale: $locale);
         $resolvedSeo = $this->seo->forModel($post, $locale);
         $seo = new SeoMeta(
@@ -113,14 +115,4 @@ final class PostShowQuery
         return null;
     }
 
-    private function mediaAlt(mixed $alt, string $locale, string $fallback): string
-    {
-        if (is_array($alt)) {
-            $value = $alt[$locale] ?? $alt['fr'] ?? $alt['en'] ?? null;
-
-            return is_string($value) && $value !== '' ? $value : $fallback;
-        }
-
-        return is_string($alt) && $alt !== '' ? $alt : $fallback;
-    }
 }

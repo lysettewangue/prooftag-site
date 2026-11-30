@@ -71,20 +71,22 @@
                 <ul class="expertise-catalog__grid" data-expertise-index>
                     @foreach ($expertises as $index => $expertise)
                         @php
-                            $code = $expertise->code->value;
+                            $code = $expertise->codeValue();
                             $translation = $expertise->translationFor($locale);
                             $title = $translation?->title
-                                ?? $expertise->code->titles()[$locale]
+                                ?? $expertise->coreCode()?->titles()[$locale]
                                 ?? $code;
                             $href = \App\Support\PublicPath::for($expertise, $locale);
-                            $description = $copy['catalog_descriptions'][$code] ?? $translation?->summary;
+                            $description = \App\Support\PublicEditorialCopy::summary($translation?->summary)
+                                ?? ($copy['catalog_descriptions'][$code] ?? null);
                             $image = ExpertiseVisual::imageFor($expertise);
+                            $imageAlt = ExpertiseVisual::altFor($expertise, $locale);
                         @endphp
                         <li class="public-reveal" style="--expertise-card-delay: {{ min($index, 4) * 80 }}ms">
                             <article class="expertise-domain-card">
                                 <a @if ($href) href="{{ $href }}" @endif aria-label="{{ $title }}">
                                     <div class="expertise-domain-card__media">
-                                        <img src="{{ $image }}" alt="" loading="lazy">
+                                        <img src="{{ $image }}" alt="{{ $imageAlt }}" loading="lazy">
                                     </div>
                                     <div class="expertise-domain-card__body">
                                         <h3>{{ $title }}</h3>

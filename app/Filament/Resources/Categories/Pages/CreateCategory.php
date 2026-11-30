@@ -23,6 +23,11 @@ final class CreateCategory extends CreateRecord
 {
     protected static string $resource = CategoryResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return 'Cette fiche crée seulement un filtre de classement. Pour afficher une nouvelle carte sur le site, utilisez « Actualités et articles ».';
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */

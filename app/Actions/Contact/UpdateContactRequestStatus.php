@@ -17,7 +17,7 @@ final class UpdateContactRequestStatus
         Gate::forUser($actor)->authorize('update', $contact);
 
         if (! $contact->status->canTransitionTo($to)) {
-            throw new DomainRuleViolation("Cannot change contact status from {$contact->status->value} to {$to->value}.");
+            throw new DomainRuleViolation('Ce changement de statut n’est pas autorisé depuis l’état actuel de la demande.');
         }
 
         $contact->forceFill(['status' => $to])->save();

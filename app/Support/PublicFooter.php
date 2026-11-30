@@ -7,6 +7,7 @@ namespace App\Support;
 use App\Enums\Locale;
 use App\Enums\PageCode;
 use App\Models\SiteSetting;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
 final class PublicFooter
@@ -18,6 +19,7 @@ final class PublicFooter
      *     legal_name: string,
      *     brand: string,
      *     tagline: string,
+     *     opening_hours: string|null,
      *     building: string|null,
      *     postal_line: string|null,
      *     telephone: string|null,
@@ -31,6 +33,32 @@ final class PublicFooter
     public function forLocale(string $locale): array
     {
         $locale = $locale === Locale::English->value ? Locale::English->value : Locale::French->value;
+
+        return Cache::remember(
+            ContentCache::publicFooter($locale),
+            (int) config('cms.cache_ttl', 3600),
+            fn (): array => $this->resolve($locale),
+        );
+    }
+
+    /**
+     * @return array{
+     *     legal_name: string,
+     *     brand: string,
+     *     tagline: string,
+     *     opening_hours: string|null,
+     *     building: string|null,
+     *     postal_line: string|null,
+     *     telephone: string|null,
+     *     telephone_uri: string|null,
+     *     email: string|null,
+     *     useful_links: list<array{label: string, url: string}>,
+     *     legal_links: list<array{label: string, url: string}>,
+     *     social_links: list<array{label: string, url: string, icon: string}>
+     * }
+     */
+    private function resolve(string $locale): array
+    {
         $settings = $this->siteSettingsTableExists()
             ? SiteSetting::query()->with(['translations', 'media'])->find(1)
             : null;
@@ -41,6 +69,7 @@ final class PublicFooter
             'legal_name' => $settings?->legal_name ?: (string) config('app.name'),
             'brand' => $settings?->brand ?: (string) config('app.name'),
             'tagline' => $translation?->tagline ?: trans('ui.footer.baseline'),
+            'opening_hours' => $translation?->opening_hours,
             'building' => $settings?->building,
             'postal_line' => $settings instanceof SiteSetting ? $this->postalLine($settings, $locale) : null,
             'telephone' => $settings?->telephone,
@@ -144,11 +173,14 @@ final class PublicFooter
         ] as $field => $meta) {
             $url = $settings->{$field};
             $scheme = is_string($url) ? parse_url($url, PHP_URL_SCHEME) : null;
+            $host = is_string($url) ? strtolower((string) parse_url($url, PHP_URL_HOST)) : '';
+            $path = is_string($url) ? trim((string) parse_url($url, PHP_URL_PATH), '/') : '';
 
             if (
                 is_string($url)
                 && filter_var($url, FILTER_VALIDATE_URL) !== false
                 && in_array($scheme, ['http', 'https'], true)
+                && ! ($this->isSocialPlatformHost($host) && $path === '')
             ) {
                 $links[] = [
                     'label' => $meta['label'],
@@ -159,5 +191,18 @@ final class PublicFooter
         }
 
         return $links;
+    }
+
+    private function isSocialPlatformHost(string $host): bool
+    {
+        $host = preg_replace('/^www\./', '', $host) ?? $host;
+
+        return in_array($host, [
+            'facebook.com',
+            'instagram.com',
+            'linkedin.com',
+            'x.com',
+            'youtube.com',
+        ], true);
     }
 }

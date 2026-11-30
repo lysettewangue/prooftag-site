@@ -6,37 +6,122 @@ namespace App\Filament\Resources\Expertises\Pages;
 
 use App\Actions\Expertise\TranslateExpertise;
 use App\Actions\Expertise\UpdateExpertise;
+use App\Actions\Media\AttachMedia;
+use App\Actions\Media\TranslateMedia;
+use App\Actions\Media\UpdateMedia;
+use App\Domain\Exceptions\DomainRuleViolation;
 use App\Filament\Resources\Expertises\ExpertiseResource;
 use App\Filament\Support\HasPublicationActions;
 use App\Filament\Support\SavesViaDomainActions;
 use App\Models\Expertise;
 use App\Models\User;
 use App\Support\BodyContent;
+use App\Support\ContentCache;
+use Filament\Actions\DeleteAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 
 final class EditExpertise extends EditRecord
 {
     use HasPublicationActions;
-    use SavesViaDomainActions;
+    use SavesViaDomainActions {
+        handleRecordUpdate as handleDomainRecordUpdate;
+    }
 
     protected static string $resource = ExpertiseResource::class;
 
-    /**
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
-     */
-    protected function parentPayload(array $data): array
+    /** @return array<int, \Filament\Actions\Action> */
+    protected function getHeaderActions(): array
     {
-        return Arr::only($data, ['icon']);
+        return [
+            ...$this->publicationActions(),
+            DeleteAction::make()->label('Supprimer')
+                ->modalHeading('Placer cette expertise dans la corbeille ?')
+                ->modalDescription('Elle pourra être restaurée depuis l’onglet « Corbeille ».')
+                ->successNotificationTitle('Expertise placée dans la corbeille.'),
+        ];
     }
 
-    /**
-     * @param  array<string, mixed>  $row
-     * @return array<string, mixed>
-     */
+    /** @param array<string, mixed> $data */
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        $hero = $data['hero'] ?? null;
+        $altFr = is_string($data['hero_alt_fr'] ?? null) ? $data['hero_alt_fr'] : '';
+        $altEn = is_string($data['hero_alt_en'] ?? null) ? $data['hero_alt_en'] : '';
+        unset($data['hero'], $data['hero_alt_fr'], $data['hero_alt_en']);
+
+        $record = $this->handleDomainRecordUpdate($record, $data);
+
+        if (! $record instanceof Expertise) {
+            throw new Halt;
+        }
+
+        $actor = $this->actor();
+        $file = is_array($hero) ? (array_values($hero)[0] ?? null) : $hero;
+
+        try {
+            if ($file instanceof UploadedFile && $actor->can('update', $record)) {
+                $previousMedia = $record->getMedia('images');
+                $newMedia = (new AttachMedia)->handle($record, $actor, $file, 'images', [
+                    'alt.fr' => $altFr,
+                    'alt.en' => $altEn,
+                    'rights' => 'PROOFTAG-CATIS',
+                ]);
+                $previousMedia->reject(fn ($media): bool => $media->is($newMedia))->each->delete();
+                ContentCache::flush();
+            } else {
+                $media = $record->getFirstMedia('images');
+
+                if ($media !== null && $actor->can('update', $media) && $altFr !== $media->altFr()) {
+                    (new UpdateMedia)->handle($media, $actor, ['alt.fr' => $altFr, 'rights' => $media->rights()]);
+                }
+
+                if ($media !== null && $actor->can('translate', $media) && $altEn !== $media->altEn()) {
+                    (new TranslateMedia)->handle($media, $actor, ['alt.en' => $altEn]);
+                }
+            }
+        } catch (DomainRuleViolation $exception) {
+            Notification::make()->danger()->title($exception->getMessage())->send();
+            throw new Halt;
+        } catch (AuthorizationException) {
+            Notification::make()->danger()->title('Action non autorisée.')->send();
+            throw new Halt;
+        }
+
+        return $record->refresh();
+    }
+
+    /** @param array<string, mixed> $data @return array<string, mixed> */
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        $data = $this->hydrateTranslations($data);
+        $record = $this->getRecord();
+
+        if ($record instanceof Expertise) {
+            $data['product_ids'] = $record->products()->pluck('products.id')->all();
+            $media = $record->getFirstMedia('images');
+
+            if ($media !== null) {
+                $data['hero_alt_fr'] = $media->altFr();
+                $data['hero_alt_en'] = $media->altEn();
+            }
+        }
+
+        return $data;
+    }
+
+    /** @param array<string, mixed> $data @return array<string, mixed> */
+    protected function parentPayload(array $data): array
+    {
+        return Arr::only($data, ['icon', 'sort_order', 'product_ids']);
+    }
+
+    /** @param array<string, mixed> $row @return array<string, mixed> */
     protected function translationPayload(string $locale, array $row): array
     {
         return array_merge(Arr::only($row, ['slug', 'title', 'summary', 'meta_title', 'meta_description', 'canonical_path']), [
@@ -45,9 +130,7 @@ final class EditExpertise extends EditRecord
         ]);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     protected function translationFormState(string $locale, object $translation): array
     {
         $state = $translation->toArray();

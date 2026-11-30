@@ -1,21 +1,27 @@
 @php
     $copy = __('ui.expertise');
+    $productsCopy = __('ui.products');
     $locale = app()->getLocale();
-    $indexUrl = collect(\App\Support\PublicNavigation::items($locale))->firstWhere('key', 'expertise')['url']
-        ?? \App\Support\PublicPath::localized($locale, $locale === 'en' ? 'expertise' : 'expertises');
-    $lede = $summary ?: null;
-    $paragraphs = $paragraphs ?? [];
-    $highlights = $highlights ?? [];
-    $hasHighlights = count($highlights) > 0;
-    $detailParagraphs = $paragraphs;
-    if (($detailParagraphs[0] ?? null) === $lede) {
-        $detailParagraphs = array_values(array_slice($detailParagraphs, 1));
-    }
-    $hasStructuredCopy = $hasHighlights || count($detailParagraphs) > 0;
-    $hasRawBody = filled($body_html) && ! $hasStructuredCopy;
-    $hasBody = $hasStructuredCopy || $hasRawBody;
-    $hasRelated = $products->isNotEmpty();
-    $siblings = $siblings ?? collect();
+    $indexUrl = route($locale.'.expertises.index');
+    $contactUrl = route($locale.'.contact');
+    $heroLede = $summary ?: $copy['body_empty_body'];
+    $heroIcon = $media_icon;
+    $heroAlt = \App\Support\ExpertiseVisual::altFor($expertise, $locale);
+    $heroTags = collect($highlights)->take(3);
+    $productCards = $products->map(function ($product) use ($locale, $productsCopy) {
+        $translation = $product->translationFor($locale);
+
+        return [
+            'name' => $product->public_name,
+            'summary' => \App\Support\PublicEditorialCopy::summary($translation?->summary)
+                ?? $productsCopy['catalog_descriptions'][$product->codeValue()]
+                ?? $productsCopy['card_fallback'],
+            'url' => \App\Support\PublicPath::for($product, $locale),
+            'image' => \App\Support\ProductVisual::imageFor($product),
+            'alt' => \App\Support\ProductVisual::altFor($product, $locale),
+            'contain' => $product->codeValue() === 'DOSER',
+        ];
+    });
 @endphp
 
 <x-layouts.public
@@ -26,153 +32,157 @@
     :image="$seo->image"
     :type="$seo->type"
 >
-    <section class="public-hero-mesh border-b border-line" aria-labelledby="expertise-title">
-        <div class="public-page-start mx-auto max-w-site px-gutter-compact medium:px-gutter-medium">
-            <a
-                href="{{ $indexUrl }}"
-                class="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-brand-azure-700 uppercase hover:text-brand-cyan-500"
-            >
-                <x-public.icon name="arrow-right" :size="14" stroke-width="1.75" class="rotate-180" />
-                {{ $copy['back'] }}
-            </a>
+    <section class="ct-product-hero" aria-labelledby="custom-expertise-title">
+        <div class="ct-product-hero__inner">
+            <nav class="ct-product-hero__breadcrumb public-reveal" aria-label="{{ $title }}">
+                <a href="{{ route($locale.'.home') }}" aria-label="{{ __('ui.navigation.home') }}">
+                    <x-public.icon name="home" :size="16" stroke-width="1.9" />
+                </a>
+                <x-public.icon name="chevron-right" :size="15" stroke-width="2" />
+                <a href="{{ $indexUrl }}">{{ $copy['back'] }}</a>
+                <x-public.icon name="chevron-right" :size="15" stroke-width="2" />
+                <span aria-current="page">{{ $title }}</span>
+            </nav>
 
-            <div class="mt-4 grid items-start gap-6 medium:grid-cols-2 medium:gap-8 wide:gap-10">
-                <div class="min-w-0">
-                    <p class="text-label font-bold tracking-[0.18em] text-brand-cyan-500 uppercase">
-                        {{ $copy['eyebrow'] }}
+            <div class="ct-product-hero__grid">
+                <div class="ct-product-hero__content public-reveal">
+                    <p class="ct-product-eyebrow">
+                        <span aria-hidden="true"><x-public.icon :name="$heroIcon" :size="18" stroke-width="1.9" /></span>
+                        {{ $copy['generic_hero_eyebrow'] }}
                     </p>
-                    <h1 id="expertise-title" class="mt-2 text-heading-1-compact font-bold tracking-heading text-ink medium:text-heading-1">
-                        {{ $title }}
-                    </h1>
-                    @if (filled($lede))
-                        <p class="mt-3 text-body-lg-compact leading-relaxed text-muted medium:text-body-lg">
-                            {{ $lede }}
-                        </p>
-                    @endif
+                    <h1 id="custom-expertise-title">{{ $title }}</h1>
+                    <p class="ct-product-hero__lede">{{ $heroLede }}</p>
 
-                    @if (count($detailParagraphs) > 0)
-                        <div class="mt-6 space-y-3 border-t border-line pt-5">
-                            <p class="text-xs font-bold tracking-label text-brand-azure-700 uppercase">{{ $copy['overview'] }}</p>
-                            @foreach ($detailParagraphs as $paragraph)
-                                <p class="text-sm leading-relaxed text-muted medium:text-body">{{ $paragraph }}</p>
+                    @if ($heroTags->isNotEmpty())
+                        <ul class="ct-product-hero__tags" aria-label="{{ $copy['highlights_title'] }}">
+                            @foreach ($heroTags as $tag)
+                                <li><x-public.icon name="check" :size="14" stroke-width="2.2" /> {{ $tag }}</li>
                             @endforeach
-                        </div>
-                    @elseif ($hasRawBody)
-                        <div class="prose-public mt-6 border-t border-line pt-5 text-body leading-relaxed text-muted [&_a]:font-semibold [&_a]:text-brand-azure-700 [&_li]:mt-1.5 [&_p]:mt-4 [&_p:first-child]:mt-0 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5">
-                            {!! $body_html !!}
-                        </div>
-                    @elseif (! $hasBody && ! filled($lede))
-                        <div class="mt-6 rounded-2xl border border-dashed border-line bg-white/80 px-5 py-6">
-                            <p class="text-label font-bold tracking-label text-brand-azure-700 uppercase">{{ $copy['body_empty_title'] }}</p>
-                            <p class="mt-2 text-sm text-muted">{{ $copy['body_empty_body'] }}</p>
-                        </div>
+                        </ul>
                     @endif
 
-                    @if ($hasRelated)
-                        <div class="mt-6">
-                            <p class="text-xs font-bold tracking-label text-brand-azure-700 uppercase">{{ $copy['related_products'] }}</p>
-                            <ul class="mt-3 flex flex-wrap gap-2">
-                                @foreach ($products as $product)
-                                    @php
-                                        $productUrl = \App\Support\PublicPath::for($product, $locale);
-                                    @endphp
-                                    <li>
-                                        @if ($productUrl)
-                                            <a href="{{ $productUrl }}" class="inline-flex rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-bold text-ink hover:border-brand-azure-700 hover:text-brand-azure-700">
-                                                {{ $product->public_name }}
-                                            </a>
-                                        @else
-                                            <span class="inline-flex rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-bold text-ink">
-                                                {{ $product->public_name }}
-                                            </span>
-                                        @endif
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
+                    <div class="ct-product-hero__actions">
+                        <a class="ct-product-button ct-product-button--primary" href="{{ $contactUrl }}">
+                            {{ $copy['generic_contact_action'] }}
+                        </a>
+                        <a class="ct-product-button ct-product-button--secondary" href="#expertise-overview">
+                            {{ $copy['overview'] }}
+                        </a>
+                    </div>
                 </div>
 
-                <div class="min-w-0 space-y-4">
-                    <figure class="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
-                        <div class="relative">
-                            <img
-                                src="{{ $media_url }}"
-                                alt=""
-                                class="aspect-[4/3] w-full object-cover"
-                                width="640"
-                                height="480"
-                                fetchpriority="high"
-                            >
-                            <span class="public-icon-well absolute left-4 top-4 size-12 rounded-xl bg-white/95 shadow-soft">
-                                <x-public.icon :name="$media_icon" :size="22" stroke-width="1.75" />
-                            </span>
-                        </div>
-                    </figure>
-
-                    @if ($hasHighlights)
-                        <div class="rounded-2xl border border-line bg-white p-5 shadow-soft">
-                            <p class="text-xs font-bold tracking-label text-brand-azure-700 uppercase">{{ $copy['highlights_title'] }}</p>
-                            <ol class="mt-4 space-y-3">
-                                @foreach ($highlights as $index => $item)
-                                    <li class="flex gap-3">
-                                        <span class="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-azure-700/10 text-xs font-bold text-brand-azure-700">
-                                            {{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}
-                                        </span>
-                                        <span class="text-sm font-medium leading-snug text-ink">{{ $item }}</span>
-                                    </li>
-                                @endforeach
-                            </ol>
-                        </div>
-                    @endif
-                </div>
+                <figure class="ct-product-hero__visual public-reveal">
+                    <img src="{{ $media_url }}" alt="{{ $heroAlt }}" width="1536" height="1024" fetchpriority="high">
+                    <figcaption>
+                        <span class="ct-product-hero__visual-icon" aria-hidden="true"><x-public.icon :name="$heroIcon" :size="22" stroke-width="1.9" /></span>
+                        <span><strong>{{ $title }}</strong>{{ $copy['eyebrow'] }}</span>
+                    </figcaption>
+                </figure>
             </div>
         </div>
     </section>
 
-    @if ($siblings->isNotEmpty())
-        <section class="border-t border-line bg-white py-12 medium:py-16" aria-labelledby="expertise-siblings-title">
-            <div class="mx-auto max-w-site px-gutter-compact medium:px-gutter-medium">
-                <div class="max-w-2xl">
-                    <h2 id="expertise-siblings-title" class="text-heading-2-compact font-bold tracking-heading text-ink medium:text-heading-2">
-                        {{ $copy['other_expertises'] }}
-                    </h2>
-                    <p class="mt-3 text-body text-muted">{{ $copy['other_expertises_body'] }}</p>
-                </div>
+    <section id="expertise-overview" class="ct-product-overview" aria-labelledby="custom-expertise-overview-title">
+        <div class="ct-product-section ct-product-overview__grid">
+            <figure class="ct-product-overview__visual public-reveal">
+                <img src="{{ $media_url }}" alt="{{ $heroAlt }}" width="1536" height="1024" loading="lazy">
+                <figcaption>
+                    <x-public.icon :name="$heroIcon" :size="20" stroke-width="1.9" />
+                    {{ $title }}
+                </figcaption>
+            </figure>
 
-                <ul class="mt-8 grid gap-4 medium:grid-cols-2 wide:grid-cols-4">
+            <div class="ct-product-overview__content public-reveal">
+                <p class="ct-product-section__eyebrow">{{ $copy['overview'] }}</p>
+                <h2 id="custom-expertise-overview-title">{{ $copy['generic_overview_title'] }}</h2>
+                @if (filled($body_html))
+                    <div class="ct-product-overview__editorial">{!! $body_html !!}</div>
+                @else
+                    <p>{{ $heroLede }}</p>
+                @endif
+            </div>
+        </div>
+    </section>
+
+    @if (count($highlights) > 0)
+        <section class="ct-product-capabilities" aria-labelledby="custom-expertise-highlights-title">
+            <div class="ct-product-section">
+                <header class="ct-product-section__header public-reveal">
+                    <p class="ct-product-section__eyebrow">{{ $copy['highlights_title'] }}</p>
+                    <h2 id="custom-expertise-highlights-title">{{ $copy['generic_highlights_title'] }}</h2>
+                </header>
+                <ul class="ct-product-capabilities__grid">
+                    @foreach ($highlights as $index => $item)
+                        <li class="ct-product-capability public-reveal" style="--ct-delay: {{ $index * 70 }}ms">
+                            <span aria-hidden="true"><x-public.icon name="check" :size="27" stroke-width="2" /></span>
+                            <h3>{{ $item }}</h3>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
+
+    @if ($productCards->isNotEmpty())
+        <section class="ct-product-related" aria-labelledby="custom-expertise-products-title">
+            <div class="ct-product-section">
+                <header class="ct-product-section__header public-reveal">
+                    <p class="ct-product-section__eyebrow">{{ $copy['related_products'] }}</p>
+                    <h2 id="custom-expertise-products-title">{{ $copy['generic_products_title'] }}</h2>
+                    <p>{{ $copy['generic_products_body'] }}</p>
+                </header>
+                <ul class="ct-product-related__grid">
+                    @foreach ($productCards as $index => $product)
+                        <li class="public-reveal" style="--ct-delay: {{ $index * 70 }}ms">
+                            <article class="ct-product-related__card">
+                                <a href="{{ $product['url'] }}" aria-label="{{ $product['name'] }}">
+                                    <div @class(['ct-product-related__media', 'ct-product-related__media--contain' => $product['contain']])>
+                                        <img src="{{ $product['image'] }}" alt="{{ $product['alt'] }}" loading="lazy">
+                                    </div>
+                                    <div class="ct-product-related__body">
+                                        <h3>{{ $product['name'] }}</h3>
+                                        <p>{{ $product['summary'] }}</p>
+                                        <span>{{ $productsCopy['card_action'] }} <x-public.icon name="arrow-right" :size="16" stroke-width="1.9" /></span>
+                                    </div>
+                                </a>
+                            </article>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
+
+    @if ($siblings->isNotEmpty())
+        <section class="ct-product-related" aria-labelledby="custom-expertise-related-title">
+            <div class="ct-product-section">
+                <header class="ct-product-section__header public-reveal">
+                    <p class="ct-product-section__eyebrow">{{ $copy['other_expertises'] }}</p>
+                    <h2 id="custom-expertise-related-title">{{ $copy['generic_other_title'] }}</h2>
+                    <p>{{ $copy['other_expertises_body'] }}</p>
+                </header>
+                <ul class="ct-product-related__grid">
                     @foreach ($siblings as $index => $sibling)
                         @php
-                            $siblingHref = \App\Support\PublicPath::for($sibling, $locale);
+                            $href = \App\Support\PublicPath::for($sibling, $locale);
                             $siblingTitle = $sibling->translationFor($locale)?->title
-                                ?? $sibling->code->titles()[$locale]
-                                ?? $sibling->code->value;
-                            $siblingSummary = \App\Support\PublicEditorialCopy::summary(
-                                $sibling->translationFor($locale)?->summary
-                            );
-                            $number = str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT);
-                            $siblingImage = \App\Support\ExpertiseVisual::imageFor($sibling);
+                                ?? $sibling->coreCode()?->titles()[$locale]
+                                ?? $sibling->codeValue();
+                            $siblingSummary = \App\Support\PublicEditorialCopy::summary($sibling->translationFor($locale)?->summary);
                         @endphp
-                        <li>
-                            <a
-                                @if ($siblingHref) href="{{ $siblingHref }}" @endif
-                                class="public-lift-card group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white"
-                            >
-                                <div class="aspect-[16/10] overflow-hidden bg-brand-azure-700/8">
-                                    <img src="{{ $siblingImage }}" alt="" class="h-full w-full object-cover" loading="lazy">
-                                </div>
-                                <div class="flex flex-1 flex-col p-5">
-                                    <p class="text-xs font-bold tracking-label text-brand-cyan-500 uppercase">{{ $number }}</p>
-                                    <h3 class="mt-2 text-heading-3-compact font-bold text-ink">{{ $siblingTitle }}</h3>
-                                    @if (filled($siblingSummary))
-                                        <p class="mt-2 grow text-sm leading-relaxed text-muted line-clamp-3">{{ $siblingSummary }}</p>
-                                    @endif
-                                    <span class="mt-4 inline-flex items-center text-sm font-bold text-brand-azure-700">
-                                        {{ __('ui.expertise_index.card_action') }}
-                                        <x-public.icon name="arrow-right" :size="16" stroke-width="1.75" class="ml-1 transition-transform group-hover:translate-x-1" />
-                                    </span>
-                                </div>
-                            </a>
+                        <li class="public-reveal" style="--ct-delay: {{ $index * 70 }}ms">
+                            <article class="ct-product-related__card">
+                                <a href="{{ $href }}" aria-label="{{ $siblingTitle }}">
+                                    <div class="ct-product-related__media">
+                                        <img src="{{ \App\Support\ExpertiseVisual::imageFor($sibling) }}" alt="" loading="lazy">
+                                    </div>
+                                    <div class="ct-product-related__body">
+                                        <h3>{{ $siblingTitle }}</h3>
+                                        @if ($siblingSummary)<p>{{ $siblingSummary }}</p>@endif
+                                        <span>{{ __('ui.expertise_index.card_action') }} <x-public.icon name="arrow-right" :size="16" stroke-width="1.9" /></span>
+                                    </div>
+                                </a>
+                            </article>
                         </li>
                     @endforeach
                 </ul>

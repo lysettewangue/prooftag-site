@@ -12,8 +12,11 @@ use App\Enums\Locale;
 use App\Filament\Resources\TeamMembers\TeamMemberResource;
 use App\Filament\Support\HasPublicationActions;
 use App\Filament\Support\SavesViaDomainActions;
+use App\Filament\Support\TeamBannerAction;
 use App\Models\TeamMember;
 use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
@@ -28,6 +31,22 @@ final class EditTeamMember extends EditRecord
     use SavesViaDomainActions;
 
     protected static string $resource = TeamMemberResource::class;
+
+    /**
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            ...$this->publicationActions(),
+            TeamBannerAction::make(),
+            DeleteAction::make()
+                ->label('Supprimer')
+                ->modalHeading('Placer ce membre dans la corbeille ?')
+                ->modalDescription('Le membre pourra être restauré depuis le filtre « Corbeille ».')
+                ->successNotificationTitle('Membre placé dans la corbeille.'),
+        ];
+    }
 
     /**
      * @param  array<string, mixed>  $data

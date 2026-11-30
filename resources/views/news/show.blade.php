@@ -117,7 +117,9 @@
                             <h2 id="article-products-title">{{ $copy['related_products'] }}</h2>
                             <ul class="article-hub-related">
                                 @foreach ($products as $product)
-                                    @php($productUrl = \App\Support\PublicPath::for($product, $locale))
+                                    @php
+                                        $productUrl = \App\Support\PublicPath::for($product, $locale);
+                                    @endphp
                                     <li>
                                         @if ($productUrl)
                                             <a href="{{ $productUrl }}">
@@ -143,8 +145,8 @@
                                 @foreach ($expertises as $expertise)
                                     @php
                                         $expertiseTitle = $expertise->translationFor($locale)?->title
-                                            ?? $expertise->code->titles()[$locale]
-                                            ?? $expertise->code->value;
+                                            ?? $expertise->coreCode()?->titles()[$locale]
+                                            ?? $expertise->codeValue();
                                         $expertiseUrl = \App\Support\PublicPath::for($expertise, $locale);
                                     @endphp
                                     <li>

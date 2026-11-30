@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\LibraryDocuments\Pages;
 
 use App\Actions\Media\AttachMedia;
+use App\Actions\Media\UpdateMedia;
 use App\Actions\Resources\TranslateResource;
 use App\Actions\Resources\UpdateResource;
 use App\Domain\Exceptions\DomainRuleViolation;
@@ -13,7 +14,10 @@ use App\Filament\Resources\LibraryDocuments\LibraryDocumentResource;
 use App\Filament\Support\HasPublicationActions;
 use App\Filament\Support\SavesViaDomainActions;
 use App\Models\Resource as CmsResource;
+use App\Models\Media;
 use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
@@ -30,6 +34,21 @@ final class EditLibraryDocument extends EditRecord
     protected static string $resource = LibraryDocumentResource::class;
 
     /**
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            ...$this->publicationActions(),
+            DeleteAction::make()
+                ->label('Supprimer')
+                ->modalHeading('Placer ce document dans la corbeille ?')
+                ->modalDescription('Cette suppression est réversible depuis l’onglet « Corbeille ».')
+                ->successNotificationTitle('Document placé dans la corbeille.'),
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     protected function handleRecordUpdate(Model $record, array $data): Model
@@ -39,6 +58,9 @@ final class EditLibraryDocument extends EditRecord
         }
 
         $document = $data['document'] ?? null;
+        $sourceUrl = is_string($data['source_url'] ?? null) ? $data['source_url'] : '';
+        $sourceLabelFr = is_string($data['source_label_fr'] ?? null) ? $data['source_label_fr'] : '';
+        $sourceLabelEn = is_string($data['source_label_en'] ?? null) ? $data['source_label_en'] : '';
         unset($data['document']);
 
         $actor = $this->actor();
@@ -67,7 +89,22 @@ final class EditLibraryDocument extends EditRecord
             if ($file instanceof UploadedFile) {
                 (new AttachMedia)->handle($record, $actor, $file, 'documents', [
                     'rights' => 'PROOFTAG-CATIS',
+                    'source_url' => $sourceUrl,
+                    'source_label' => [
+                        Locale::French->value => $sourceLabelFr,
+                        Locale::English->value => $sourceLabelEn,
+                    ],
                 ]);
+            } else {
+                $currentDocument = $record->getFirstMedia('documents');
+
+                if ($currentDocument instanceof Media) {
+                    (new UpdateMedia)->handle($currentDocument, $actor, [
+                        'source_url' => $sourceUrl,
+                        'source_label.fr' => $sourceLabelFr,
+                        'source_label.en' => $sourceLabelEn,
+                    ]);
+                }
             }
         } catch (DomainRuleViolation $exception) {
             Notification::make()->danger()->title($exception->getMessage())->send();
@@ -93,6 +130,13 @@ final class EditLibraryDocument extends EditRecord
 
         if ($record instanceof CmsResource) {
             $data['product_ids'] = $record->products()->pluck('products.id')->all();
+            $document = $record->getFirstMedia('documents');
+
+            if ($document instanceof Media) {
+                $data['source_url'] = (string) $document->getCustomProperty('source_url', '');
+                $data['source_label_fr'] = (string) $document->getCustomProperty('source_label.fr', '');
+                $data['source_label_en'] = (string) $document->getCustomProperty('source_label.en', '');
+            }
         }
 
         return $data;
@@ -104,7 +148,7 @@ final class EditLibraryDocument extends EditRecord
      */
     protected function parentPayload(array $data): array
     {
-        return Arr::only($data, ['regulatory_status', 'authority', 'issued_on', 'relates_to_ct', 'product_ids']);
+        return Arr::only($data, ['regulatory_status', 'authority', 'issued_on', 'relates_to_ct', 'sort_order', 'product_ids']);
     }
 
     /**

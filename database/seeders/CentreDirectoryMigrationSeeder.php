@@ -64,11 +64,12 @@ class CentreDirectoryMigrationSeeder extends Seeder
                         'slug' => $slug,
                         'name' => $row['operator_name'],
                         'address_line' => $row['city'],
-                        'body' => $preservedStatus === CentreVerificationStatus::Unverified
+                        'body' => $centre->translationFor($locale)?->body,
+                        'internal_notes' => $preservedStatus === CentreVerificationStatus::Unverified
                             ? ($locale === 'fr'
                                 ? 'Import www 2026-10-20. Statut non vérifié (VER-03). Téléphone, e-mail et coordonnées non inventés.'
                                 : 'Imported from www 2026-10-20. Unverified (VER-03). Phone, email, and coordinates not invented.')
-                            : ($centre->translationFor($locale)?->body),
+                            : ($centre->translationFor($locale)?->internal_notes),
                     ],
                 );
             }
@@ -124,6 +125,7 @@ class CentreDirectoryMigrationSeeder extends Seeder
                     'name' => $fr->name,
                     'address_line' => $fr->address_line,
                     'body' => $centre->translationFor('en')?->body ?: $fr->body,
+                    'internal_notes' => $centre->translationFor('en')?->internal_notes,
                 ],
             );
         }

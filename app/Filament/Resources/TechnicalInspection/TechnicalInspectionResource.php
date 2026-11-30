@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Filament\Resources\TechnicalInspection;
 
 use App\Enums\PageCode;
+use App\Enums\PublicationStatus;
 use App\Enums\StaffPermission;
 use App\Enums\StaffRole;
-use App\Filament\Clusters\TechnicalInspection\TechnicalInspectionCluster;
 use App\Filament\Resources\TechnicalInspection\Pages\EditTechnicalInspection;
 use App\Filament\Resources\TechnicalInspection\Pages\ListTechnicalInspections;
 use App\Filament\Support\AuthorizesCmsResource;
@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Support\StaffAccess;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\RichEditor;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -33,15 +34,17 @@ final class TechnicalInspectionResource extends Resource
 
     protected static ?string $model = Page::class;
 
-    protected static ?string $cluster = TechnicalInspectionCluster::class;
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
-    protected static ?string $navigationLabel = 'Aperçu';
+    protected static string|\UnitEnum|null $navigationGroup = 'Contrôle technique';
+
+    protected static ?string $navigationLabel = 'Vue d’ensemble';
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $slug = 'overview';
+    protected static ?string $slug = 'technical-inspection/overview';
 
     public static function canViewAny(): bool
     {
@@ -64,21 +67,31 @@ final class TechnicalInspectionResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Identité')
-                ->description('Hub Contrôle technique. Pas un produit. Les 12 points et les équipements sont d’autres modules.')
+            Section::make('Emplacement et publication')
+                ->description('Cette fiche pilote la présentation générale de la page publique « Contrôle technique ».')
                 ->schema([
-                    TextInput::make('code')->disabled(),
-                    TextInput::make('publication_status')->disabled(),
-                ]),
+                    TextInput::make('code')->label('Emplacement')->disabled()
+                        ->formatStateUsing(fn (): string => 'Page Contrôle technique'),
+                    TextInput::make('publication_status')->label('État de publication')->disabled()
+                        ->formatStateUsing(function (PublicationStatus|string|null $state): string {
+                            $status = $state instanceof PublicationStatus ? $state : PublicationStatus::tryFrom((string) $state);
+
+                            return $status?->label() ?? (string) $state;
+                        }),
+                ])->columns(2),
             LocaleTabs::make(fn (string $locale): array => [
-                TextInput::make("translations.{$locale}.slug")->disabled()->label('Slug'),
-                TextInput::make("translations.{$locale}.title")->required()->label('Titre'),
-                Textarea::make("translations.{$locale}.overview")
-                    ->label('Aperçu')
-                    ->rows(8)
-                    ->helperText('Texte d’introduction du hub. Un seul bloc rich_text pour V1.'),
-                TextInput::make("translations.{$locale}.meta_title"),
-                Textarea::make("translations.{$locale}.meta_description"),
+                TextInput::make("translations.{$locale}.slug")->disabled()->label('Adresse de la page'),
+                TextInput::make("translations.{$locale}.title")->required($locale === 'fr')->label('Titre principal'),
+                RichEditor::make("translations.{$locale}.overview")
+                    ->label('Texte d’introduction')
+                    ->helperText('Le premier paragraphe est affiché dans le bandeau principal de la page publique.')
+                    ->toolbarButtons([
+                        ['bold', 'italic', 'underline', 'link'],
+                        ['bulletList', 'orderedList'],
+                        ['undo', 'redo'],
+                    ])->columnSpanFull(),
+                TextInput::make("translations.{$locale}.meta_title")->label('Titre SEO'),
+                Textarea::make("translations.{$locale}.meta_description")->label('Description SEO')->rows(3),
             ]),
         ]);
     }

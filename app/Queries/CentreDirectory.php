@@ -34,7 +34,7 @@ final class CentreDirectory
 
         return InspectionCentre::query()
             ->whereIn('id', $ids)
-            ->with(['translations' => fn ($query) => $query->where('locale', $locale), 'region'])
+            ->with(['translations' => fn ($query) => $query->where('locale', $locale), 'region', 'media'])
             ->orderBy('sort_order')
             ->orderBy('city')
             ->get();
@@ -46,7 +46,7 @@ final class CentreDirectory
     public function paginatePublic(string $locale, ?int $regionId = null, ?string $search = null, int $perPage = 15): LengthAwarePaginator
     {
         return $this->publicQuery($locale, $regionId, $search)
-            ->with(['translations' => fn ($q) => $q->where('locale', $locale), 'region'])
+            ->with(['translations' => fn ($q) => $q->where('locale', $locale), 'region', 'media'])
             ->orderBy('sort_order')
             ->orderBy('city')
             ->paginate($perPage);

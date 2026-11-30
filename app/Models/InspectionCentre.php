@@ -8,18 +8,20 @@ use App\Domain\Centres\CentreVisibility;
 use App\Domain\Contracts\Translatable;
 use App\Enums\CentreVerificationStatus;
 use App\Models\Concerns\HasTranslations;
+use App\Models\Concerns\HasCmsMedia;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\MediaLibrary\HasMedia;
 
 /**
  * @property CentreVerificationStatus $verification_status
  */
-class InspectionCentre extends Model implements Translatable
+class InspectionCentre extends Model implements HasMedia, Translatable
 {
-    use HasTranslations, SoftDeletes;
+    use HasCmsMedia, HasTranslations, SoftDeletes;
 
     /**
      * @var array<string, mixed>

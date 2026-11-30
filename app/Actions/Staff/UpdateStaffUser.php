@@ -23,7 +23,7 @@ final class UpdateStaffUser
             $name = trim((string) $data['name']);
 
             if ($name === '') {
-                throw new DomainRuleViolation('Staff name is required.');
+                throw new DomainRuleViolation('Le nom de l’utilisateur est obligatoire.');
             }
 
             $staff->name = $name;
@@ -33,11 +33,11 @@ final class UpdateStaffUser
             $email = strtolower(trim((string) $data['email']));
 
             if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-                throw new DomainRuleViolation('Staff email must be valid.');
+                throw new DomainRuleViolation('L’adresse e-mail doit être valide.');
             }
 
             if (User::query()->where('email', $email)->where('id', '!=', $staff->id)->exists()) {
-                throw new DomainRuleViolation('Staff email must be unique.');
+                throw new DomainRuleViolation('Cette adresse e-mail est déjà utilisée.');
             }
 
             $staff->email = $email;
@@ -47,7 +47,7 @@ final class UpdateStaffUser
             $password = (string) $data['password'];
 
             if (strlen($password) < 8) {
-                throw new DomainRuleViolation('Staff password must be at least 8 characters.');
+                throw new DomainRuleViolation('Le mot de passe doit contenir au moins 8 caractères.');
             }
 
             $staff->password = $password;
@@ -59,11 +59,11 @@ final class UpdateStaffUser
             $role = $this->role($data['role']);
 
             if (! StaffUsers::canAssign($actor, $role)) {
-                throw new DomainRuleViolation('This role cannot be assigned by the current user.');
+                throw new DomainRuleViolation('Vous n’êtes pas autorisé à attribuer ce rôle.');
             }
 
             if (StaffUsers::isLastSuperAdmin($staff) && $role !== StaffRole::SuperAdmin) {
-                throw new DomainRuleViolation('The last Super Administrator cannot be demoted.');
+                throw new DomainRuleViolation('Le dernier super administrateur ne peut pas être rétrogradé.');
             }
 
             $staff->assignStaffRole($role);
@@ -77,7 +77,7 @@ final class UpdateStaffUser
         try {
             return StaffRole::from((string) $value);
         } catch (\ValueError) {
-            throw new DomainRuleViolation('Staff role must be one of the eight frozen roles.');
+            throw new DomainRuleViolation('Le rôle doit faire partie des huit rôles autorisés.');
         }
     }
 }

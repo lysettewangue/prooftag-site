@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Equipment\Pages;
 
 use App\Actions\Inspection\CreateEquipment as CreateEquipmentAction;
 use App\Actions\Inspection\TranslateEquipment;
+use App\Actions\Media\AttachMedia;
 use App\Domain\Exceptions\DomainRuleViolation;
 use App\Enums\Locale;
 use App\Filament\Resources\Equipment\EquipmentResource;
@@ -17,6 +18,7 @@ use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -53,6 +55,17 @@ final class CreateEquipment extends CreateRecord
                     if (is_array($english) && filled($english['title'] ?? null)) {
                         (new TranslateEquipment)->handle($created, $user, $this->translationPayload(Locale::English->value, $english));
                     }
+                }
+
+                $photo = $data['photo'] ?? null;
+                $file = is_array($photo) ? (array_values($photo)[0] ?? null) : $photo;
+
+                if ($file instanceof UploadedFile) {
+                    (new AttachMedia)->handle($created, $user, $file, 'images', [
+                        'alt.fr' => (string) ($data['photo_alt_fr'] ?? ''),
+                        'alt.en' => (string) ($data['photo_alt_en'] ?? ''),
+                        'rights' => 'PROOFTAG-CATIS',
+                    ]);
                 }
 
                 return $created;

@@ -14,6 +14,8 @@ use App\Filament\Support\HasPublicationActions;
 use App\Filament\Support\SavesViaDomainActions;
 use App\Models\Partner;
 use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
@@ -28,6 +30,21 @@ final class EditPartner extends EditRecord
     use SavesViaDomainActions;
 
     protected static string $resource = PartnerResource::class;
+
+    /**
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            ...$this->publicationActions(),
+            DeleteAction::make()
+                ->label('Supprimer')
+                ->modalHeading('Placer ce partenaire dans la corbeille ?')
+                ->modalDescription('Le partenaire pourra être restauré depuis le filtre « Corbeille ».')
+                ->successNotificationTitle('Partenaire placé dans la corbeille.'),
+        ];
+    }
 
     /**
      * @param  array<string, mixed>  $data

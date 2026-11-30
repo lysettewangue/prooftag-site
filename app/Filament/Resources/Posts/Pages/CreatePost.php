@@ -7,6 +7,7 @@ namespace App\Filament\Resources\Posts\Pages;
 use App\Actions\Editorial\CreatePost as CreatePostAction;
 use App\Actions\Editorial\TranslatePost;
 use App\Actions\Editorial\UpdatePost;
+use App\Actions\Media\AttachMedia;
 use App\Domain\Exceptions\DomainRuleViolation;
 use App\Enums\Locale;
 use App\Filament\Resources\Posts\PostResource;
@@ -18,12 +19,23 @@ use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 final class CreatePost extends CreateRecord
 {
     protected static string $resource = PostResource::class;
+
+    public function getSubheading(): ?string
+    {
+        return 'Enregistrez d’abord le contenu, puis utilisez le bouton « Publier » sur la fiche. Un brouillon reste invisible sur l’accueil et la page Actualités.';
+    }
+
+    protected function getCreatedNotificationTitle(): ?string
+    {
+        return 'Brouillon créé. Cliquez ensuite sur « Publier » pour l’afficher sur le site.';
+    }
 
     /**
      * @param  array<string, mixed>  $data
@@ -57,6 +69,17 @@ final class CreatePost extends CreateRecord
                 }
 
                 (new UpdatePost)->handle($created, $user, Arr::only($data, ['kind', 'category_ids', 'product_ids', 'expertise_ids']));
+
+                $hero = $data['hero'] ?? null;
+                $file = is_array($hero) ? (array_values($hero)[0] ?? null) : $hero;
+
+                if ($file instanceof UploadedFile) {
+                    (new AttachMedia)->handle($created, $user, $file, 'images', [
+                        'alt.fr' => (string) ($data['hero_alt_fr'] ?? ''),
+                        'alt.en' => (string) ($data['hero_alt_en'] ?? ''),
+                        'rights' => 'PROOFTAG-CATIS',
+                    ]);
+                }
 
                 return $created;
             });

@@ -22,6 +22,7 @@ final class ResourceLibrary
             fn (): array => Resource::query()
                 ->publiclyVisible(now())
                 ->forLocale($locale)
+                ->orderBy('sort_order')
                 ->latest('published_at')
                 ->pluck('id')
                 ->all(),
@@ -37,6 +38,7 @@ final class ResourceLibrary
                 'translations' => fn ($query) => $query->where('locale', $locale),
                 'media',
             ])
+            ->orderBy('sort_order')
             ->latest('published_at')
             ->get();
     }
@@ -58,7 +60,10 @@ final class ResourceLibrary
             $query->where('regulatory_status', $status);
         }
 
-        return $query->latest('published_at')->paginate($perPage);
+        return $query
+            ->orderBy('sort_order')
+            ->latest('published_at')
+            ->paginate($perPage);
     }
 
     public function findBySlug(string $locale, string $slug): Resource

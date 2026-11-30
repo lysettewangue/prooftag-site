@@ -3,7 +3,6 @@
     $locale = app()->getLocale();
     $honeypot = config('cms.honeypot_field', 'website');
     $productsUrl = route($locale === 'en' ? 'en.products.index' : 'fr.products.index');
-    $websiteUrl = 'https://www.prooftagcatis.com';
     $addressParts = array_values(array_filter([
         $identity['building'] ?? null,
         $identity['postal_line'] ?? null,
@@ -35,7 +34,7 @@
                 <div class="contact-hub-hero__content public-scroll-reveal" data-public-reveal>
                     <h1 id="contact-title">{{ $copy['hero_title'] }}</h1>
                     <span class="contact-hub-title-rule" aria-hidden="true"></span>
-                    <p>{{ $copy['hero_lede'] }}</p>
+                    <p>{{ $editorial['hero_body'] }}</p>
                 </div>
             </div>
         </section>
@@ -46,7 +45,7 @@
                     <section class="contact-hub-section public-scroll-reveal" aria-labelledby="contact-details-title" data-public-reveal>
                         <header class="contact-hub-section__heading">
                             <h2 id="contact-details-title">{{ $copy['details_title'] }}</h2>
-                            <p>{{ $copy['details_body'] }}</p>
+                            <p>{{ $editorial['details_body'] }}</p>
                         </header>
 
                         <div class="contact-hub-details" data-contact-identity>
@@ -74,7 +73,7 @@
                                             <p>{{ $identity['telephone'] }}</p>
                                         @endif
                                     @endif
-                                    <p class="contact-hub-detail-card__meta"><x-public.icon name="clock" :size="13" stroke-width="1.9" /> {{ $copy['hours'] }}</p>
+                                    <p class="contact-hub-detail-card__meta"><x-public.icon name="clock" :size="13" stroke-width="1.9" /> {{ $identity['opening_hours'] ?: $copy['hours'] }}</p>
                                 </div>
                             </article>
 
@@ -89,10 +88,27 @@
                             </article>
 
                             <article class="contact-hub-detail-card">
-                                <span class="contact-hub-icon" aria-hidden="true"><x-public.icon name="monitor" :size="24" stroke-width="1.85" /></span>
+                                <span class="contact-hub-icon" aria-hidden="true"><x-public.icon name="smartphone" :size="24" stroke-width="1.85" /></span>
                                 <div>
-                                    <h3>{{ $copy['website_title'] }}</h3>
-                                    <a href="{{ $websiteUrl }}" target="_blank" rel="noopener noreferrer">{{ $copy['website_label'] }}</a>
+                                    <h3>{{ $copy['social_title'] }}</h3>
+                                    @if ($social_links !== [])
+                                        <nav class="contact-hub-socials" aria-label="{{ $copy['social_title'] }}">
+                                            @foreach ($social_links as $link)
+                                                <a
+                                                    class="contact-hub-social-link"
+                                                    href="{{ $link['url'] }}"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    aria-label="{{ $copy['social_action'] }} {{ $link['label'] }}"
+                                                >
+                                                    <x-public.social-icon :name="$link['icon']" :size="16" />
+                                                    <span>{{ $link['label'] }}</span>
+                                                </a>
+                                            @endforeach
+                                        </nav>
+                                    @else
+                                        <p>{{ $copy['social_empty'] }}</p>
+                                    @endif
                                 </div>
                             </article>
                         </div>
