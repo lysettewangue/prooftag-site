@@ -211,8 +211,7 @@ class ResourceContentMigrationSeeder extends Seeder
         string $sourceName,
         ?array $sourceLabel = null,
         ?string $rights = null,
-    ): void
-    {
+    ): void {
         $path = database_path('seeders/fixtures/resources/'.$filename);
 
         if (! is_file($path) || filesize($path) < 1024) {

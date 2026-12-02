@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Database\Seeders\EquipmentContentMigrationSeeder;
+use Database\Seeders\PageSeeder;
+use Database\Seeders\TechnicalInspectionContentMigrationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -13,9 +16,9 @@ final class PublicTechnicalInspectionHubTest extends TestCase
 
     public function test_published_hub_and_security_points_render(): void
     {
-        $this->seed(\Database\Seeders\PageSeeder::class);
-        $this->seed(\Database\Seeders\TechnicalInspectionContentMigrationSeeder::class);
-        $this->seed(\Database\Seeders\EquipmentContentMigrationSeeder::class);
+        $this->seed(PageSeeder::class);
+        $this->seed(TechnicalInspectionContentMigrationSeeder::class);
+        $this->seed(EquipmentContentMigrationSeeder::class);
 
         $this->get('/controle-technique')
             ->assertOk()
@@ -53,7 +56,7 @@ final class PublicTechnicalInspectionHubTest extends TestCase
 
     public function test_draft_hub_returns_not_found(): void
     {
-        $this->seed(\Database\Seeders\PageSeeder::class);
+        $this->seed(PageSeeder::class);
 
         $this->get('/controle-technique')->assertNotFound();
     }

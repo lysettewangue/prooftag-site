@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\InspectionCentres\Pages;
 
+use App\Filament\Pages\CentresOverview;
 use App\Filament\Resources\InspectionCentres\InspectionCentreResource;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
@@ -20,6 +21,10 @@ final class ListInspectionCentres extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('centresOverview')
+                ->label('Vue d’ensemble')
+                ->icon(Heroicon::OutlinedSquares2x2)
+                ->url(CentresOverview::getUrl()),
             Action::make('viewDirectory')
                 ->label('Voir l’annuaire public')
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)

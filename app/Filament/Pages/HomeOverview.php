@@ -53,14 +53,14 @@ final class HomeOverview extends Page
 
         return [
             NavigationItem::make('Vue d’ensemble')
-                ->key(static::class.'.overview')
+                ->key(self::class.'.overview')
                 ->group('Accueil')
                 ->icon(Heroicon::OutlinedHome)
                 ->sort(1)
-                ->isActiveWhen(fn (): bool => request()->routeIs(static::getRouteName()))
-                ->url(static::getUrl()),
+                ->isActiveWhen(fn (): bool => request()->routeIs(self::getRouteName()))
+                ->url(self::getUrl()),
             NavigationItem::make('Textes de la page')
-                ->key(static::class.'.content')
+                ->key(self::class.'.content')
                 ->group('Accueil')
                 ->icon(Heroicon::OutlinedDocumentText)
                 ->sort(2)
@@ -155,8 +155,7 @@ final class HomeOverview extends Page
         string $manageUrl,
         string $sitePath,
         string $description,
-    ): array
-    {
+    ): array {
         return [
             'label' => $label,
             'description' => $description,

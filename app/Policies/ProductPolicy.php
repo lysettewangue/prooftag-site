@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\PublicationStatus;
 use App\Enums\StaffPermission;
 use App\Enums\StaffRole;
-use App\Enums\PublicationStatus;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\StaffAccess;

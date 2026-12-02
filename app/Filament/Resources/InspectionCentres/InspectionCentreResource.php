@@ -48,7 +48,7 @@ final class InspectionCentreResource extends Resource
 
     protected static ?string $navigationLabel = 'Annuaire';
 
-    protected static ?int $navigationSort = 50;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $slug = 'centres';
 
@@ -260,7 +260,9 @@ final class InspectionCentreResource extends Resource
             ])
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['translations', 'region.translations', 'media']))
             ->reorderable('sort_order')
-            ->afterReordering(function (): void { ContentCache::flush(); })
+            ->afterReordering(function (): void {
+                ContentCache::flush();
+            })
             ->defaultSort('sort_order')
             ->defaultPaginationPageOption(25);
     }

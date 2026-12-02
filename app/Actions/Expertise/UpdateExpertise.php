@@ -10,8 +10,8 @@ use App\Models\User;
 use App\Support\ContentCache;
 use App\Support\LucideIcon;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 final class UpdateExpertise
 {

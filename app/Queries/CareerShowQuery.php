@@ -8,8 +8,8 @@ use App\Enums\PageCode;
 use App\Models\Career;
 use App\Services\Seo\SeoMeta;
 use App\Services\Seo\SeoMetaResolver;
-use App\Support\PublicPath;
 use App\Support\PublicNavigation;
+use App\Support\PublicPath;
 
 final class CareerShowQuery
 {

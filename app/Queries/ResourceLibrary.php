@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Collection;
 final class ResourceLibrary
 {
     /**
-     * @return Collection<int, Resource>
+     * @return Collection<int, resource>
      */
     public function publishedForLocale(string $locale): Collection
     {
@@ -44,7 +44,7 @@ final class ResourceLibrary
     }
 
     /**
-     * @return LengthAwarePaginator<int, Resource>
+     * @return LengthAwarePaginator<int, resource>
      */
     public function paginatePublic(string $locale, ?ResourceRegulatoryStatus $status = null, int $perPage = 15): LengthAwarePaginator
     {

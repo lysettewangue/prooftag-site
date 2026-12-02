@@ -7,6 +7,8 @@ namespace Tests\Feature;
 use App\Enums\ExpertiseCode;
 use App\Enums\PublicationStatus;
 use App\Models\Expertise;
+use Database\Seeders\ExpertiseContentMigrationSeeder;
+use Database\Seeders\ExpertiseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,8 +18,8 @@ final class PublicExpertisePagesTest extends TestCase
 
     public function test_published_expertise_index_and_detail_render(): void
     {
-        $this->seed(\Database\Seeders\ExpertiseSeeder::class);
-        $this->seed(\Database\Seeders\ExpertiseContentMigrationSeeder::class);
+        $this->seed(ExpertiseSeeder::class);
+        $this->seed(ExpertiseContentMigrationSeeder::class);
 
         $this->get('/expertises')
             ->assertOk()

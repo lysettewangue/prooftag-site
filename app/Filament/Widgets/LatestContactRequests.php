@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Filament\Widgets;
 
 use App\Enums\ContactRequestStatus;
+use App\Enums\StaffPermission;
 use App\Filament\Resources\ContactRequests\ContactRequestResource;
 use App\Models\ContactRequest;
 use App\Models\User;
-use App\Enums\StaffPermission;
 use App\Support\StaffAccess;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
@@ -20,7 +20,7 @@ final class LatestContactRequests extends TableWidget
 {
     protected static ?int $sort = 3;
 
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     public static function canView(): bool
     {

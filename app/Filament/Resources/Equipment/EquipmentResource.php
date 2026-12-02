@@ -44,10 +44,15 @@ final class EquipmentResource extends Resource
     use AuthorizesCmsResource;
 
     protected static ?string $model = Equipment::class;
+
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedCpuChip;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Contrôle technique';
+
     protected static ?string $navigationLabel = 'Équipements';
+
     protected static ?int $navigationSort = 3;
+
     protected static ?string $slug = 'technical-inspection/equipment';
 
     public static function form(Schema $schema): Schema
@@ -105,10 +110,12 @@ final class EquipmentResource extends Resource
                 TextColumn::make('sort_order')->label('Ordre')->sortable(),
                 TextColumn::make('title')->label('Équipement')->getStateUsing(function (Equipment $record): string {
                     $translation = $record->translationFor('fr');
+
                     return is_object($translation) && isset($translation->title) ? (string) $translation->title : '—';
                 }),
                 TextColumn::make('lifecycle')->label('Cycle')->badge()->formatStateUsing(function (EquipmentLifecycle|string|null $state): string {
                     $lifecycle = $state instanceof EquipmentLifecycle ? $state : EquipmentLifecycle::tryFrom((string) $state);
+
                     return $lifecycle === EquipmentLifecycle::Current ? 'En service' : 'Historique';
                 }),
                 TextColumn::make('publication_status')->label('Statut')->badge()
@@ -140,13 +147,16 @@ final class EquipmentResource extends Resource
             ])
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['translations', 'media']))
             ->reorderable('sort_order')
-            ->afterReordering(function (): void { ContentCache::flush(); })
+            ->afterReordering(function (): void {
+                ContentCache::flush();
+            })
             ->defaultSort('sort_order')->paginated(false);
     }
 
     private static function statusLabel(PublicationStatus|string|null $state): string
     {
         $status = $state instanceof PublicationStatus ? $state : PublicationStatus::tryFrom((string) $state);
+
         return $status?->label() ?? (string) $state;
     }
 
@@ -172,6 +182,13 @@ final class EquipmentResource extends Resource
         ];
     }
 
-    public static function getModelLabel(): string { return 'équipement'; }
-    public static function getPluralModelLabel(): string { return 'équipements'; }
+    public static function getModelLabel(): string
+    {
+        return 'équipement';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'équipements';
+    }
 }

@@ -16,7 +16,7 @@ final class ContactRequestsChart extends ChartWidget
 
     protected ?string $description = 'Volume reçu jour par jour.';
 
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     protected ?string $maxHeight = '280px';
 

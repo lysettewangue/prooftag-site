@@ -11,8 +11,8 @@ use App\Models\Product;
 use App\Models\User;
 use App\Support\ContentCache;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 final class UpdateProduct
 {

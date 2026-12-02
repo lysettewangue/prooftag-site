@@ -19,11 +19,17 @@ use Filament\Support\Icons\Heroicon;
 final class TechnicalInspectionOverview extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedInformationCircle;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Contrôle technique';
+
     protected static ?string $navigationLabel = 'Vue d’ensemble';
+
     protected static ?string $title = 'Gestion du contrôle technique';
+
     protected static ?string $slug = 'technical-inspection-overview';
+
     protected static ?int $navigationSort = 1;
+
     protected string $view = 'filament.pages.technical-inspection-overview';
 
     public static function canAccess(): bool

@@ -26,7 +26,7 @@ final class SearchPageQuery
      *     products: Collection<int, Product>,
      *     posts: Collection<int, Post>,
      *     centres: Collection<int, InspectionCentre>,
-     *     resources: Collection<int, Resource>,
+     *     resources: Collection<int, resource>,
      *     total: int,
      *     has_results: bool,
      *     index_url: string,

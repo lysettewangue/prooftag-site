@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Products\Pages;
 
+use App\Filament\Pages\SolutionsOverview;
 use App\Filament\Resources\Products\ProductResource;
 use App\Models\Product;
 use Filament\Actions\Action;
@@ -42,6 +43,10 @@ final class ListProducts extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('solutionsOverview')
+                ->label('Vue d’ensemble')
+                ->icon(Heroicon::OutlinedSquares2x2)
+                ->url(SolutionsOverview::getUrl()),
             Action::make('viewProductsPage')
                 ->label('Voir la page publique')
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)

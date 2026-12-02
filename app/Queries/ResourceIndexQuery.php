@@ -19,7 +19,7 @@ final class ResourceIndexQuery
 
     /**
      * @return array{
-     *     resources: LengthAwarePaginator<int, Resource>,
+     *     resources: LengthAwarePaginator<int, resource>,
      *     status: ResourceRegulatoryStatus|null,
      *     statuses: list<ResourceRegulatoryStatus>,
      *     stats: array{total: int, current: int, downloadable: int},

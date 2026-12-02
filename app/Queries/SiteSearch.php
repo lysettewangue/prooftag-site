@@ -18,7 +18,7 @@ final class SiteSearch
      *     products: Collection<int, Product>,
      *     posts: Collection<int, Post>,
      *     centres: Collection<int, InspectionCentre>,
-     *     resources: Collection<int, Resource>
+     *     resources: Collection<int, resource>
      * }
      */
     public function search(string $locale, string $term): array

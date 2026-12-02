@@ -18,6 +18,7 @@ use App\Models\Equipment;
 use App\Models\User;
 use App\Support\BodyContent;
 use App\Support\ContentCache;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -36,7 +37,7 @@ final class EditEquipment extends EditRecord
 
     protected static string $resource = EquipmentResource::class;
 
-    /** @return array<int, \Filament\Actions\Action> */
+    /** @return array<int, Action> */
     protected function getHeaderActions(): array
     {
         return [

@@ -9,10 +9,9 @@ use App\Enums\PageCode;
 use App\Models\Page;
 use App\Services\Seo\SeoMeta;
 use App\Services\Seo\SeoMetaResolver;
-use App\Support\ContentCache;
 use App\Support\ContactEditorialContent;
+use App\Support\ContentCache;
 use App\Support\PublicFooter;
-use App\Support\PublicPath;
 
 final class ContactPageQuery
 {

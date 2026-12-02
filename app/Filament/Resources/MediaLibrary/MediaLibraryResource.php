@@ -7,7 +7,14 @@ namespace App\Filament\Resources\MediaLibrary;
 use App\Filament\Resources\MediaLibrary\Pages\EditMediaLibraryItem;
 use App\Filament\Resources\MediaLibrary\Pages\ListMediaLibrary;
 use App\Filament\Support\AuthorizesCmsResource;
+use App\Models\Equipment;
+use App\Models\InspectionCentre;
 use App\Models\Media;
+use App\Models\Page;
+use App\Models\Partner;
+use App\Models\Post;
+use App\Models\Product;
+use App\Models\TeamMember;
 use App\Models\User;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Placeholder;
@@ -152,14 +159,14 @@ final class MediaLibraryResource extends Resource
                 SelectFilter::make('model_type')
                     ->label('Contenu propriétaire')
                     ->options([
-                        \App\Models\Post::class => 'Actualités et articles',
-                        \App\Models\Product::class => 'Produits',
-                        \App\Models\TeamMember::class => 'Équipe',
-                        \App\Models\Partner::class => 'Partenaires',
-                        \App\Models\Equipment::class => 'Équipements',
-                        \App\Models\InspectionCentre::class => 'Centres de contrôle',
+                        Post::class => 'Actualités et articles',
+                        Product::class => 'Produits',
+                        TeamMember::class => 'Équipe',
+                        Partner::class => 'Partenaires',
+                        Equipment::class => 'Équipements',
+                        InspectionCentre::class => 'Centres de contrôle',
                         \App\Models\Resource::class => 'Documents',
-                        \App\Models\Page::class => 'Pages du site',
+                        Page::class => 'Pages du site',
                     ]),
             ])
             ->recordActions([

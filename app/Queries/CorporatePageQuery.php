@@ -108,8 +108,7 @@ final class CorporatePageQuery
         string $locale,
         string $title,
         SupportCollection $sectionPages,
-    ): array
-    {
+    ): array {
         if ($code === PageCode::About) {
             return [
                 ['label' => $title, 'url' => null],
@@ -136,8 +135,7 @@ final class CorporatePageQuery
         string $locale,
         PageCode $current,
         SupportCollection $sectionPages,
-    ): array
-    {
+    ): array {
         $links = [];
 
         foreach (self::ABOUT_SECTION as $code) {

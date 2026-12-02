@@ -1,6 +1,6 @@
 # Step tracker
 
-**Active step:** 175 — Run format checks — **NOT STARTED**
+**Active step:** 176 — Configure continuous integration — **IN PROGRESS**
 
 Rules and bands: [engineering-roadmap.md](engineering-roadmap.md). Mark a row **COMPLETED** only when its deliverable and criteria are met. The next row then moves from **LOCKED** to **NOT STARTED**.
 
@@ -212,8 +212,8 @@ Rules and bands: [engineering-roadmap.md](engineering-roadmap.md). Mark a row **
 | 172 | Create email and filesystem tests | [Test suite 168–173](development/test-suite-168-173.md) | COMPLETED |
 | 173 | Create browser tests | [Test suite 168–173](development/test-suite-168-173.md) | COMPLETED |
 | 174 | Run static analysis | [Static analysis](development/static-analysis.md) | COMPLETED |
-| 175 | Run format checks | Pint clean | NOT STARTED |
-| 176 | Configure continuous integration | Dependencies, analysis, tests, production build | LOCKED |
+| 175 | Run format checks | [Pint clean](development/format-checks.md) | COMPLETED |
+| 176 | Configure continuous integration | [Workflow configured; first GitHub run pending](development/continuous-integration.md) | IN PROGRESS |
 | 177 | Perform manual functional QA | Functional review | LOCKED |
 | 178 | Perform admin QA | Every role | LOCKED |
 | 179 | Perform browser compatibility QA | Target browsers | LOCKED |

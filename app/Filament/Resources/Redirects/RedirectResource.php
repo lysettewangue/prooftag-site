@@ -28,10 +28,15 @@ use Illuminate\Support\Facades\Schema as DatabaseSchema;
 final class RedirectResource extends Resource
 {
     protected static ?string $model = Redirect::class;
+
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Configuration du site';
+
     protected static ?string $navigationLabel = 'Redirections';
+
     protected static ?int $navigationSort = 2;
+
     protected static ?string $slug = 'redirects';
 
     public static function canDelete(Model $record): bool

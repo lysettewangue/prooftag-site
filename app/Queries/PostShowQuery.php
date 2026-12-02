@@ -114,5 +114,4 @@ final class PostShowQuery
 
         return null;
     }
-
 }

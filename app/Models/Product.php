@@ -92,7 +92,7 @@ class Product extends Model implements HasMedia, PublishableContract, Translatab
     }
 
     /**
-     * @return BelongsToMany<Resource, $this>
+     * @return BelongsToMany<resource, $this>
      */
     public function resources(): BelongsToMany
     {

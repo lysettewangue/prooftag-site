@@ -25,12 +25,12 @@ final class ContactReceivedMail extends Mailable
     {
         $subject = $this->contactRequest->subject !== null && $this->contactRequest->subject !== ''
             ? $this->contactRequest->subject
-            : 'New contact request';
+            : 'Demande de contact';
 
         return new Envelope(
             to: [new Address($this->toEmail)],
             replyTo: [new Address($this->contactRequest->email, $this->contactRequest->name)],
-            subject: 'Contact: '.$subject,
+            subject: 'Nouveau message du site : '.$subject,
         );
     }
 

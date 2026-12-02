@@ -51,7 +51,7 @@ final class ProductResource extends Resource
 
     protected static ?string $navigationLabel = 'Produits';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $slug = 'products';
 

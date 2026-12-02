@@ -21,7 +21,7 @@ final class EquipmentCatalog
             fn (): array => Equipment::query()
                 ->publiclyVisible(now())
                 ->forLocale($locale)
-                ->orderByRaw("CASE WHEN lifecycle = ? THEN 0 ELSE 1 END", [EquipmentLifecycle::Current->value])
+                ->orderByRaw('CASE WHEN lifecycle = ? THEN 0 ELSE 1 END', [EquipmentLifecycle::Current->value])
                 ->orderBy('sort_order')
                 ->pluck('id')
                 ->all(),
@@ -37,7 +37,7 @@ final class EquipmentCatalog
                 'translations' => fn ($query) => $query->where('locale', $locale),
                 'media',
             ])
-            ->orderByRaw("CASE WHEN lifecycle = ? THEN 0 ELSE 1 END", [EquipmentLifecycle::Current->value])
+            ->orderByRaw('CASE WHEN lifecycle = ? THEN 0 ELSE 1 END', [EquipmentLifecycle::Current->value])
             ->orderBy('sort_order')
             ->get();
     }

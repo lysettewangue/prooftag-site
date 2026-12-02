@@ -47,6 +47,6 @@ class PublicJavaScriptTest extends TestCase
         $header = (string) file_get_contents(resource_path('js/public/header.js'));
         $this->assertStringContainsString('data-public-header', $header);
         $this->assertStringContainsString('data-public-mobile-nav', $header);
-        $this->assertStringContainsString("Escape", $header);
+        $this->assertStringContainsString('Escape', $header);
     }
 }

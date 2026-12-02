@@ -1,15 +1,21 @@
 <x-mail::message>
-# Contact request
+# Nouveau message reçu depuis le site
 
-**Name:** {{ $contactRequest->name }}  
+**Nom :** {{ $contactRequest->name }}<br>
 @if ($contactRequest->organization)
 **Organisation:** {{ $contactRequest->organization }}<br>
 @endif
-**Email:** {{ $contactRequest->email }}  
-**Locale:** {{ $contactRequest->locale }}  
+**E-mail :** {{ $contactRequest->email }}<br>
+**Langue du formulaire :** {{ strtoupper($contactRequest->locale) }}<br>
 @if ($contactRequest->phone)
-**Phone:** {{ $contactRequest->phone }}
+**Téléphone :** {{ $contactRequest->phone }}
 @endif
 
+## Message
+
 {{ $contactRequest->message }}
+
+<x-mail::subcopy>
+Répondez directement à cet e-mail : la réponse sera adressée à {{ $contactRequest->email }}.
+</x-mail::subcopy>
 </x-mail::message>

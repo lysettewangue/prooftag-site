@@ -148,7 +148,7 @@ final class SitePageResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->recordUrl(fn (Page $record): string => static::getUrl('edit', ['record' => $record]))
+            ->recordUrl(fn (Page $record): string => self::getUrl('edit', ['record' => $record]))
             ->columns([
                 TextColumn::make('code')
                     ->badge()
@@ -307,5 +307,4 @@ final class SitePageResource extends Resource
             default => 'Ouvrir le module associé',
         };
     }
-
 }

@@ -29,10 +29,15 @@ final class SiteSettingResource extends Resource
     use ForbidsCreateAndDelete;
 
     protected static ?string $model = SiteSetting::class;
+
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Configuration du site';
+
     protected static ?string $navigationLabel = 'Paramètres du site';
+
     protected static ?int $navigationSort = 1;
+
     protected static ?string $slug = 'settings';
 
     public static function getNavigationUrl(): string

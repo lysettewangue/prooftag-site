@@ -30,7 +30,33 @@ Keep scheduled jobs lightweight (< 4 minutes).
 
 ## Mail
 
-Configure SMTP; SPF/DKIM for `info@prooftagcatis.com`.
+The local environment must remain connected to Mailpit. Configure the real
+SMTP credentials only in the production `.env` file stored on LWS. Start from
+[`production-mail.env.example`](production-mail.env.example) and replace the
+two values marked `REPLACE_WITH_LWS_VALUE` with the values displayed for the
+mailbox in the LWS panel.
+
+After updating the production `.env`:
+
+```text
+php artisan config:clear
+php artisan config:cache
+```
+
+Then submit the public contact form once and verify that:
+
+1. the request appears in the admin contact inbox;
+2. `info@prooftagcatis.com` receives the notification;
+3. replying to that notification addresses the visitor who submitted the form.
+
+If SMTP is temporarily unavailable, the contact request is still stored in the
+admin inbox and the transport error is written to `storage/logs/laravel.log`.
+The mail connection timeout is limited to 10 seconds so a mail outage does not
+block the public form indefinitely.
+
+In the LWS panel, also verify the SPF, DKIM and DMARC indicators for
+`prooftagcatis.com`. Use the values shown by LWS; never copy a DKIM key or SPF
+record from another domain.
 
 ## Staging
 

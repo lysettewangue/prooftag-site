@@ -45,10 +45,15 @@ final class ExpertiseResource extends Resource
     use AuthorizesCmsResource;
 
     protected static ?string $model = Expertise::class;
+
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Expertises';
+
     protected static ?string $navigationLabel = 'Expertises';
+
     protected static ?int $navigationSort = 2;
+
     protected static ?string $slug = 'expertises';
 
     public static function form(Schema $schema): Schema

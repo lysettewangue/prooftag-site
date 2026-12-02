@@ -35,7 +35,7 @@ final class ContactEditorialContent
     }
 
     /**
-     * @param array<string, mixed> $state
+     * @param  array<string, mixed>  $state
      * @return list<array<string, mixed>>
      */
     public static function toBlocks(array $state, mixed $existingBlocks): array

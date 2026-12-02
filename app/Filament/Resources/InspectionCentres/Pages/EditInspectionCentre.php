@@ -26,6 +26,7 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
@@ -45,7 +46,7 @@ final class EditInspectionCentre extends EditRecord
         return [
             Action::make('viewOnSite')
                 ->label('Voir dans l’annuaire')
-                ->icon(\Filament\Support\Icons\Heroicon::OutlinedArrowTopRightOnSquare)
+                ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                 ->color('gray')
                 ->url(fn (): ?string => CmsPublicUrl::forRecord($this->getRecord()), shouldOpenInNewTab: true)
                 ->visible(fn (): bool => CmsPublicUrl::forRecord($this->getRecord()) !== null),

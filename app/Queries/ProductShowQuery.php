@@ -28,7 +28,7 @@ final class ProductShowQuery
      *     seo: SeoMeta,
      *     breadcrumbs: list<array{label: string, url: string|null}>,
      *     expertises: Collection<int, Expertise>,
-     *     resources: Collection<int, Resource>,
+     *     resources: Collection<int, resource>,
      *     media_url: string|null,
      *     media_alt: string|null,
      *     summary: string|null,
